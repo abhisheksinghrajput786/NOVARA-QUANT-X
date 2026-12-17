@@ -2,6 +2,11 @@ name: Daily Binance universe snapshot
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/daily-universe.yml"
   schedule:
     # Run daily at 00:10 UTC. GitHub scheduled workflows can be delayed.
     - cron: "10 0 * * *"
