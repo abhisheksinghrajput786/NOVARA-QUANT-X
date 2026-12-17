@@ -11,30 +11,46 @@ AI-assisted crypto quantitative research project. The current milestone uses **B
 
 ## Current modules
 
-- `data_engine/binance_public.py`: discovers eligible USDT perpetual contracts and ranks them by 24-hour quote volume.
-- `data_engine/historical_data.py`: downloads paginated historical OHLCV candles and merges them into a duplicate-free CSV.
-- `download_history.py`: command-line historical data downloader.
-- `data_engine/universe_history.py` and `snapshot_universe.py`: UTC-dated point-in-time universe membership snapshots.
-- `main.py`: current top-symbol scanner.
+- `data_engine/binance_public.py`: discovers eligible USDT perpetual contracts and ranks them by 24-hour quote volume when the USD-M Futures REST API is reachable.
+- `data_engine/historical_data.py`: normalizes historical OHLCV candles and merges them into duplicate-free CSV files.
+- `data_engine/binance_archive.py`: downloads historical USD-M Futures monthly kline ZIPs from Binance's official public archive.
+- `download_history.py`: historical downloader using the USD-M Futures REST API.
+- `download_archive_history.py`: historical downloader using the official public archive.
+- `data_engine/universe_history.py` and `snapshot_universe.py`: UTC-dated point-in-time universe membership snapshots (requires the live USD-M Futures metadata/ticker endpoints).
+- `main.py`: current top-symbol scanner (requires the live USD-M Futures REST API).
 
-## Download historical candles
+## Historical candles: official archive route
 
-Requires Python 3.10 or newer. Runtime uses only the Python standard library.
+Use this route when the live Futures REST API is unavailable from the runner/network. It downloads monthly archive ZIPs and merges candles locally:
 
 ```bash
-python download_history.py --symbol BTCUSDT --interval 1h --days 30
+python download_archive_history.py --symbol BTCUSDT --interval 1h --days 30
 ```
 
 Examples:
 
 ```bash
-python download_history.py --symbol ETHUSDT --interval 15m --days 7
-python download_history.py --symbol BTCUSDT --interval 1d --days 365
+python download_archive_history.py --symbol ETHUSDT --interval 15m --days 7
+python download_archive_history.py --symbol BTCUSDT --interval 1d --days 365
+```
+
+The archive contains historical USD-M Futures klines sourced from Binance's Futures kline data. Archive availability can lag; it is not a real-time feed and does not provide a live Top-10 universe ranking. See the official [Binance Public Data documentation](https://github.com/binance/binance-public-data).
+
+## Historical candles: REST route
+
+When the USD-M Futures API is reachable, use:
+
+```bash
+python download_history.py --symbol BTCUSDT --interval 1h --days 30
 ```
 
 Supported intervals: `1m, 3m, 5m, 15m, 30m, 1h, 2h, 4h, 6h, 8h, 12h, 1d, 3d, 1w, 1M`.
 
-Files are written under `data/historical/` and named `SYMBOL_INTERVAL.csv`. Re-running a download merges candles by open timestamp rather than adding duplicate rows. Do not commit generated data files.
+Files are written under `data/historical/` and named `SYMBOL_INTERVAL.csv`. Re-running a download merges candles by open timestamp rather than adding duplicates. Do not commit generated data files.
+
+## Current network limitation
+
+A GitHub Actions run on 2026-12-17 reached the Binance USD-M Futures REST endpoint but received HTTP 451 from `fapi.binance.com/fapi/v1/exchangeInfo`. This is a network/region availability restriction, not a Python or GitHub permission failure. The archive downloader is the supported fallback for **historical candles only**. The dynamic live Top-10 snapshot workflow remains dependent on the Futures REST endpoints and is not considered operational until a permitted live market-data source is available. No proxy or geographic restriction bypass is used.
 
 ## Tests
 
@@ -49,19 +65,17 @@ GitHub Actions runs the test suite on pushes to `main` and pull requests.
 
 ## Daily point-in-time universe snapshots
 
-GitHub Actions runs `snapshot_universe.py --limit 10` every day at 00:10 UTC and can also be started manually from the Actions tab using **Daily Binance universe snapshot → Run workflow**. Each successful run commits a date-named JSON file under `data/universe_snapshots/`. The snapshot stores the selected symbols, quote-volume ranking values, UTC timestamp, and selection definition. Re-running on the same UTC date updates that date's file rather than creating duplicates.
-
-The workflow needs repository Actions permissions that allow the workflow to write repository contents. It uses public Binance endpoints only and no API secrets.
+The workflow is configured for 00:10 UTC daily and manual dispatch. It requires the public USD-M Futures metadata and 24-hour ticker endpoints. If those endpoints return HTTP 451 from the GitHub runner, the snapshot will fail rather than write a fabricated or stale Top-10 list. Successful snapshots are stored under `data/universe_snapshots/`.
 
 ## Important research note
 
-Do not apply today's Top 10 symbols to the entire historical period and treat it as an unbiased universe. That creates survivorship bias. A future milestone will archive daily universe membership snapshots and use point-in-time membership in research.
+Do not apply today's Top 10 symbols to the entire historical period and treat it as an unbiased universe. That creates survivorship bias. Historical research should use point-in-time membership data.
 
 ## Planned milestones
 
 1. Public market scanner
 2. Historical candle collection
-3. Point-in-time universe snapshots (daily workflow added)
+3. Point-in-time universe snapshots
 4. Market features and research signals
 5. Fee/slippage-aware backtesting
 6. Paper trading and risk controls
