@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Generated market data (keep datasets out of Git)
+data/raw/*
+data/historical/*
+!data/.gitkeep
