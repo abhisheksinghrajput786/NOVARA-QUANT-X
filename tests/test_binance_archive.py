@@ -33,18 +33,23 @@ class _Response:
 
 
 def test_download_month_parses_official_archive(monkeypatch):
-    monkeypatch.setattr(binance_archive.urllib.request, "urlopen",
-                        lambda request, timeout: _Response(_zip_bytes()))
+    monkeypatch.setattr(
+        binance_archive.urllib.request,
+        "urlopen",
+        lambda request, timeout: _Response(_zip_bytes()),
+    )
     rows = binance_archive.download_month("BTCUSDT", "1h", 2026, 12)
     assert len(rows) == 1
-    assert rows[0]["symbol"] if "symbol" in rows[0] else rows[0]["open"] == "1"
+    assert rows[0]["open"] == "1"
     assert rows[0]["quote_volume"] == "15"
 
 
 def test_download_month_404_returns_empty(monkeypatch):
     import urllib.error
+
     def missing(*args, **kwargs):
         raise urllib.error.HTTPError("url", 404, "missing", {}, None)
+
     monkeypatch.setattr(binance_archive.urllib.request, "urlopen", missing)
     assert binance_archive.download_month("BTCUSDT", "1h", 2026, 12) == []
 
