@@ -133,12 +133,12 @@ class LivePaperAccount:
     ) -> bool:
         """Process one completed signal candle and its following candle's open."""
         s, cfg = self.state, self.config
+        if signal_index < 0 or signal_index >= len(history):
+            raise ValueError("signal_index is outside history")
         signal = history[signal_index]
         signal_time = int(signal["open_time"])
         if s["last_signal_open_time"] is not None and signal_time <= s["last_signal_open_time"]:
             return False
-        if signal_index < 0 or signal_index >= len(history):
-            raise ValueError("signal_index is outside history")
         closes = [float(row["close"]) for row in history[:signal_index + 1]]
         target = build_targets(closes, strategy)[-1]
         s["last_signal_open_time"] = signal_time
