@@ -229,3 +229,6 @@ data/historical/*
 
 # Generated backtest reports (keep results out of Git)
 data/backtests/*
+
+# Generated strategy research reports (keep results out of Git)
+data/research/*
