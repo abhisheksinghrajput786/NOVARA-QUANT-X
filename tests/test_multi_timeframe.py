@@ -69,4 +69,15 @@ def test_aggregates_only_complete_target_buckets():
     assert result == [
         {"open_time": 0, "open": 10.0, "high": 14.0, "low": 9.0, "close": 13.0, "volume": 5.0},
         {"open_time": 120_000, "open": 13.0, "high": 16.0, "low": 12.0, "close": 15.0, "volume": 9.0},
-    ] if False else result
+    ]
+
+
+def test_incomplete_bucket_is_omitted_when_a_source_candle_is_missing():
+    rows = [candle(0), candle(120_000)]
+    assert aggregate_candles(rows, "1m", "2m") == []
+
+
+def test_align_timeframes_returns_independent_reports():
+    reports = align_timeframes({"1m": [candle(0)], "2m": [candle(0)]})
+    assert reports["1m"]["interval_ms"] == 60_000
+    assert reports["2m"]["interval_ms"] == 120_000
