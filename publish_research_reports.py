@@ -67,13 +67,10 @@ def main() -> int:
             print("No eligible reports to upload.")
             return 0
 
-        fetch = git(["fetch", "origin", "main", BRANCH], check=False)
+        fetch = git(["fetch", "origin"], check=False)
         if fetch.returncode:
-            # A missing remote reporting branch is normal; main must still fetch.
-            fetch = git(["fetch", "origin", "main"], check=False)
-            if fetch.returncode:
-                print(fetch.stdout)
-                return fetch.returncode
+            print(fetch.stdout)
+            return fetch.returncode
 
         remote_branch = git(["rev-parse", "--verify", f"refs/remotes/origin/{BRANCH}"], check=False)
         base = f"origin/{BRANCH}" if remote_branch.returncode == 0 else "origin/main"
