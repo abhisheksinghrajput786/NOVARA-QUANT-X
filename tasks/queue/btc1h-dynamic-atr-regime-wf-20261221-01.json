@@ -1,0 +1,31 @@
+{
+  "task_id": "btc1h-dynamic-atr-regime-wf-20261221-01",
+  "operation": "dynamic_atr_walk_forward",
+  "created_at": "2026-12-21T17:21:00+05:30",
+  "market": "BTCUSDT",
+  "timeframe": "1h",
+  "parameters": {
+    "train_lookback": 20000,
+    "test_size": 5000,
+    "min_train_trades": 40,
+    "fee_bps": 5,
+    "slippage_bps": 2,
+    "stride": 12,
+    "horizon": 24,
+    "tp_multipliers": [
+      1,
+      1.5,
+      2
+    ],
+    "sl_multipliers": [
+      0.75,
+      1,
+      1.25
+    ]
+  },
+  "safety": {
+    "research_only": true,
+    "live_trading": false,
+    "place_orders": false
+  }
+}
