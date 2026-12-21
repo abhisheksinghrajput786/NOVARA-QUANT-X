@@ -12,7 +12,7 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from data_engine.historical_data import KLINE_COLUMNS, normalize_kline, save_klines_csv
+from data_engine.historical_data import VALID_INTERVALS, normalize_kline, save_klines_csv
 
 ARCHIVE_BASE = "https://data.binance.vision/data/futures/um"
 
@@ -21,6 +21,8 @@ def download_month(symbol: str, interval: str, year: int, month: int) -> list[di
     """Download and parse one monthly USD-M Futures kline ZIP."""
     if not symbol.isalnum() or symbol.upper() != symbol:
         raise ValueError("symbol must be uppercase alphanumeric")
+    if interval not in VALID_INTERVALS:
+        raise ValueError(f"Unsupported interval: {interval}")
     if not 1 <= month <= 12:
         raise ValueError("month must be between 1 and 12")
     if year < 2019:
@@ -47,7 +49,7 @@ def download_month(symbol: str, interval: str, year: int, month: int) -> list[di
             with archive.open(csv_names[0]) as raw:
                 text = io.TextIOWrapper(raw, encoding="utf-8")
                 for raw_row in csv.reader(text):
-                    if not raw_row or raw_row[0].lower() in {"open time", "opentime"}:
+                    if not raw_row or raw_row[0].strip().lower() in {"open_time", "open time", "opentime"}:
                         continue
                     rows.append(normalize_kline(raw_row))
             return rows
