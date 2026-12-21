@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""Safe, allowlisted GitHub task runner for NOVARA research (no live trading)."""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+BRANCH = "termux-tasks"
+TASK_DIR = "tasks/queue"
+RESULT_DIR = "tasks/results"
+TASK_ID_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_-]{2,63}$")
+
+
+def git(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(["git", *args], cwd=ROOT, text=True,
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=check)
+
+
+def validate(task: dict) -> tuple[str, list[str]]:
+    task_id = task.get("task_id")
+    if not isinstance(task_id, str) or not TASK_ID_RE.fullmatch(task_id):
+        raise ValueError("Invalid task_id")
+    if task.get("operation") != "edge_discovery":
+        raise ValueError("Only operation=edge_discovery is allowed")
+    args = task.get("parameters")
+    if not isinstance(args, dict):
+        raise ValueError("parameters must be an object")
+    allowed = {"train_lookback", "test_size", "targets", "stops", "horizons",
+               "min_train_trades", "fee_bps", "slippage_bps"}
+    if set(args) - allowed:
+        raise ValueError("Unknown parameter(s): " + ", ".join(sorted(set(args) - allowed)))
+
+    train = int(args.get("train_lookback", 20000))
+    test = int(args.get("test_size", 5000))
+    minimum = int(args.get("min_train_trades", 40))
+    fee = float(args.get("fee_bps", 5))
+    slip = float(args.get("slippage_bps", 2))
+    targets = args.get("targets", [0.005, 0.01, 0.015, 0.02])
+    stops = args.get("stops", [0.005, 0.0075, 0.01])
+    horizons = args.get("horizons", [24, 48, 72, 120])
+    if not (1000 <= train <= 50000 and 500 <= test <= 20000 and 10 <= minimum <= 500):
+        raise ValueError("Lookback/test/minimum outside safe limits")
+    if not (0 <= fee <= 50 and 0 <= slip <= 50):
+        raise ValueError("Fee/slippage outside safe limits")
+    if not isinstance(targets, list) or not 1 <= len(targets) <= 8:
+        raise ValueError("targets must contain 1..8 values")
+    if not isinstance(stops, list) or not 1 <= len(stops) <= 8:
+        raise ValueError("stops must contain 1..8 values")
+    if not isinstance(horizons, list) or not 1 <= len(horizons) <= 8:
+        raise ValueError("horizons must contain 1..8 values")
+    targets = [float(x) for x in targets]
+    stops = [float(x) for x in stops]
+    horizons = [int(x) for x in horizons]
+    if any(not 0.001 <= x <= 0.05 for x in targets + stops):
+        raise ValueError("TP/SL values must be between 0.1% and 5%")
+    if any(not 1 <= x <= 240 for x in horizons):
+        raise ValueError("Horizons must be 1..240 candles")
+    if len(targets) * len(stops) * len(horizons) > 256:
+        raise ValueError("Candidate grid exceeds 256")
+    cmd = [sys.executable, "edge_discovery.py", "--input",
+           "data/historical/BTCUSDT_1h.csv",
+           "--train-lookback", str(train), "--test-size", str(test),
+           "--targets", ",".join(map(str, targets)),
+           "--stops", ",".join(map(str, stops)),
+           "--horizons", ",".join(map(str, horizons)),
+           "--min-train-trades", str(minimum), "--fee-bps", str(fee),
+           "--slippage-bps", str(slip)]
+    return task_id, cmd
+
+
+def run_once() -> int:
+    fetch = git("fetch", "origin", BRANCH, check=False)
+    if fetch.returncode:
+        print(fetch.stdout)
+        return fetch.returncode
+    listing = git("ls-tree", "-r", "--name-only", f"origin/{BRANCH}", TASK_DIR, check=False)
+    if listing.returncode:
+        print(listing.stdout)
+        return listing.returncode
+    tasks = [p for p in listing.stdout.splitlines() if p.endswith(".json")]
+    pending = []
+    for path in tasks:
+        raw = git("show", f"origin/{BRANCH}:{path}", check=False)
+        if raw.returncode:
+            continue
+        try:
+            obj = json.loads(raw.stdout)
+            task_id = obj.get("task_id", "")
+            result_path = f"{RESULT_DIR}/{task_id}.json"
+            exists = git("cat-file", "-e", f"origin/{BRANCH}:{result_path}", check=False)
+            if exists.returncode != 0:
+                pending.append((path, obj))
+        except Exception as exc:
+            print(f"Skipping malformed task {path}: {exc}")
+    if not pending:
+        print("No pending NOVARA research tasks.")
+        return 0
+
+    for task_path, task in pending:
+        task_id = str(task.get("task_id", "invalid-task"))
+        result_path = f"{RESULT_DIR}/{task_id}.json"
+        started = datetime.now(timezone.utc).isoformat()
+        try:
+            safe_id, command = validate(task)
+            print(f"Executing allowlisted research task: {safe_id}")
+            proc = subprocess.run(command, cwd=ROOT, text=True,
+                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                  timeout=1800)
+            if proc.returncode:
+                raise RuntimeError(f"Research process exited {proc.returncode}: {proc.stdout[-12000:]}")
+            report = json.loads(proc.stdout)
+            result = {"task_id": safe_id, "status": "completed",
+                      "started_at": started,
+                      "completed_at": datetime.now(timezone.utc).isoformat(),
+                      "execution": "local historical research only",
+                      "order_placed": False, "report": report}
+        except Exception as exc:
+            result = {"task_id": task_id, "status": "failed",
+                      "started_at": started,
+                      "completed_at": datetime.now(timezone.utc).isoformat(),
+                      "order_placed": False, "error": str(exc)[:12000]}
+        out = ROOT / result_path
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        git("add", "--", result_path)
+        commit = git("commit", "-m", f"Record NOVARA task result {task_id}", check=False)
+        if commit.returncode:
+            print(commit.stdout)
+            return commit.returncode
+        push = git("push", "origin", f"HEAD:{BRANCH}", check=False)
+        if push.returncode:
+            print(push.stdout)
+            print("Result is committed locally; retry after checking branch synchronization.")
+            return push.returncode
+        print(f"Published {result['status']} result: {result_path}")
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--once", action="store_true")
+    parser.parse_args()
+    return run_once()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
