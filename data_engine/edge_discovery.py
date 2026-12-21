@@ -84,9 +84,7 @@ def _portfolio_stats(records: list[dict[str, Any]], cost_pct: float) -> dict[str
     base.update({
         "compounded_return_pct": (equity - 1.0) * 100,
         "max_drawdown_pct": max_drawdown * 100,
-        "profit_factor": gross_wins / gross_losses if gross_losses else (
-            math.inf if gross_wins else 0.0
-        ),
+        "profit_factor": gross_wins / gross_losses if gross_losses else None,
         "round_trip_cost_pct": cost_pct,
     })
     return base
