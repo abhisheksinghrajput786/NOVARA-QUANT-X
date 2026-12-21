@@ -1,0 +1,2 @@
+symbol,initial_equity,final_equity,net_pnl,total_return_pct,max_drawdown_pct,folds,profitable_folds,losing_folds,trades,wins,losses,win_rate_pct,profit_factor,total_entry_fees,total_exit_fees,funding_included,live_orders_enabled
+BTCUSDT,1000.0,833.0316653010755,-166.96833469892454,-16.696833469892457,37.81310259277161,45,18,27,226,95,131,42.0353982300885,0.8696913481485068,122.3703539741916,122.30029105382253,False,False

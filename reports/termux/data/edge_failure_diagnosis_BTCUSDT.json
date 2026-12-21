@@ -1,0 +1,619 @@
+{
+  "evaluation": "edge_failure_diagnosis",
+  "candles": 60624,
+  "start_index": 120,
+  "signal_stride_candles": 24,
+  "signals_tested_per_side": 2520,
+  "fixed_outcome": {
+    "target_pct": 0.01,
+    "stop_pct": 0.005,
+    "horizon_candles": 24
+  },
+  "fee_bps_per_side": 5.0,
+  "slippage_bps_per_side": 2.0,
+  "base_round_trip_cost_pct": 0.14,
+  "sampling": "chronological, non-overlapping outcome windows; descriptive diagnostics, not model selection",
+  "feature_timing": "signal candle and prior data only",
+  "forecast": false,
+  "order_placed": false,
+  "limitations": [
+    "This is a descriptive full-sample diagnostic, not an untouched holdout or proof of predictive edge.",
+    "OHLCV psychology, sweep and volume fields are heuristic proxies, not observed trader intent.",
+    "Same-candle target/stop ties resolve stop-first; outcomes with neither barrier hit are reported as unresolved.",
+    "Confidence intervals are normal approximations and do not correct for regime dependence or multiple comparisons.",
+    "Funding, market impact, queue position, liquidation and partial fills are excluded.",
+    "No live signals or exchange orders are produced."
+  ],
+  "LONG": {
+    "signals_tested": 2520,
+    "resolved_outcomes": 2442,
+    "unresolved_timeouts": 78,
+    "unresolved_pct_of_signals": 3.0952380952380953,
+    "base_cost_result": {
+      "cost_multiplier": 1.0,
+      "round_trip_cost_pct": 0.14,
+      "break_even_win_rate_pct": 42.66666666666667,
+      "trades": 2442,
+      "wins": 760,
+      "losses": 1682,
+      "win_rate_pct": 31.122031122031125,
+      "mean_net_return_pct": -0.17316953316953318,
+      "standard_error_pct": 0.01405663932703109,
+      "ci95_low_pct": -0.2007205462505141,
+      "ci95_high_pct": -0.14561852008855225
+    },
+    "cost_sensitivity": [
+      {
+        "cost_multiplier": 0.0,
+        "round_trip_cost_pct": 0.0,
+        "break_even_win_rate_pct": 33.33333333333333,
+        "trades": 2442,
+        "wins": 760,
+        "losses": 1682,
+        "win_rate_pct": 31.122031122031125,
+        "mean_net_return_pct": -0.033169533169533166,
+        "standard_error_pct": 0.01405663932703109,
+        "ci95_low_pct": -0.0607205462505141,
+        "ci95_high_pct": -0.00561852008855223
+      },
+      {
+        "cost_multiplier": 0.5,
+        "round_trip_cost_pct": 0.07,
+        "break_even_win_rate_pct": 38.00000000000001,
+        "trades": 2442,
+        "wins": 760,
+        "losses": 1682,
+        "win_rate_pct": 31.122031122031125,
+        "mean_net_return_pct": -0.10316953316953323,
+        "standard_error_pct": 0.01405663932703109,
+        "ci95_low_pct": -0.13072054625051416,
+        "ci95_high_pct": -0.0756185200885523
+      },
+      {
+        "cost_multiplier": 1.0,
+        "round_trip_cost_pct": 0.14,
+        "break_even_win_rate_pct": 42.66666666666667,
+        "trades": 2442,
+        "wins": 760,
+        "losses": 1682,
+        "win_rate_pct": 31.122031122031125,
+        "mean_net_return_pct": -0.17316953316953318,
+        "standard_error_pct": 0.01405663932703109,
+        "ci95_low_pct": -0.2007205462505141,
+        "ci95_high_pct": -0.14561852008855225
+      },
+      {
+        "cost_multiplier": 1.5,
+        "round_trip_cost_pct": 0.21000000000000002,
+        "break_even_win_rate_pct": 47.333333333333336,
+        "trades": 2442,
+        "wins": 760,
+        "losses": 1682,
+        "win_rate_pct": 31.122031122031125,
+        "mean_net_return_pct": -0.24316953316953313,
+        "standard_error_pct": 0.01405663932703109,
+        "ci95_low_pct": -0.27072054625051406,
+        "ci95_high_pct": -0.2156185200885522
+      },
+      {
+        "cost_multiplier": 2.0,
+        "round_trip_cost_pct": 0.28,
+        "break_even_win_rate_pct": 52.0,
+        "trades": 2442,
+        "wins": 760,
+        "losses": 1682,
+        "win_rate_pct": 31.122031122031125,
+        "mean_net_return_pct": -0.3131695331695332,
+        "standard_error_pct": 0.01405663932703109,
+        "ci95_low_pct": -0.3407205462505142,
+        "ci95_high_pct": -0.28561852008855226
+      }
+    ],
+    "regime_breakdown": [
+      {
+        "regime": "BEAR_HIGH_VOL",
+        "trades": 356,
+        "wins": 92,
+        "losses": 264,
+        "win_rate_pct": 25.842696629213485,
+        "mean_net_return_pct": -0.25235955056179776,
+        "standard_error_pct": 0.03485161932167115,
+        "ci95_low_pct": -0.32066872443227323,
+        "ci95_high_pct": -0.1840503766913223
+      },
+      {
+        "regime": "BEAR_LOW_VOL",
+        "trades": 115,
+        "wins": 35,
+        "losses": 80,
+        "win_rate_pct": 30.434782608695656,
+        "mean_net_return_pct": -0.18347826086956523,
+        "standard_error_pct": 0.06464277753695898,
+        "ci95_low_pct": -0.3101781048420048,
+        "ci95_high_pct": -0.05677841689712565
+      },
+      {
+        "regime": "BULL_HIGH_VOL",
+        "trades": 347,
+        "wins": 115,
+        "losses": 232,
+        "win_rate_pct": 33.14121037463977,
+        "mean_net_return_pct": -0.14288184438040347,
+        "standard_error_pct": 0.037959164733084236,
+        "ci95_low_pct": -0.21728180725724855,
+        "ci95_high_pct": -0.06848188150355837
+      },
+      {
+        "regime": "BULL_LOW_VOL",
+        "trades": 222,
+        "wins": 61,
+        "losses": 161,
+        "win_rate_pct": 27.47747747747748,
+        "mean_net_return_pct": -0.22783783783783787,
+        "standard_error_pct": 0.04504224238152341,
+        "ci95_low_pct": -0.31612063290562376,
+        "ci95_high_pct": -0.13955504277005198
+      },
+      {
+        "regime": "SIDEWAYS_HIGH_VOL",
+        "trades": 567,
+        "wins": 172,
+        "losses": 395,
+        "win_rate_pct": 30.335097001763668,
+        "mean_net_return_pct": -0.18497354497354498,
+        "standard_error_pct": 0.02898429597236536,
+        "ci95_low_pct": -0.2417827650793811,
+        "ci95_high_pct": -0.12816432486770887
+      },
+      {
+        "regime": "SIDEWAYS_LOW_VOL",
+        "trades": 835,
+        "wins": 285,
+        "losses": 550,
+        "win_rate_pct": 34.13173652694611,
+        "mean_net_return_pct": -0.12802395209580839,
+        "standard_error_pct": 0.024627795176146813,
+        "ci95_low_pct": -0.17629443064105615,
+        "ci95_high_pct": -0.07975347355056063
+      }
+    ],
+    "feature_bucket_breakdown": {
+      "volume": [
+        {
+          "bucket": "HIGH(>=1.50)",
+          "trades": 383,
+          "wins": 127,
+          "losses": 256,
+          "win_rate_pct": 33.15926892950392,
+          "mean_net_return_pct": -0.14261096605744125,
+          "standard_error_pct": 0.03613122171743672,
+          "ci95_low_pct": -0.21342816062361722,
+          "ci95_high_pct": -0.07179377149126528
+        },
+        {
+          "bucket": "LOW(<0.80)",
+          "trades": 1256,
+          "wins": 382,
+          "losses": 874,
+          "win_rate_pct": 30.4140127388535,
+          "mean_net_return_pct": -0.18378980891719746,
+          "standard_error_pct": 0.019479022288192538,
+          "ci95_low_pct": -0.22196869260205482,
+          "ci95_high_pct": -0.1456109252323401
+        },
+        {
+          "bucket": "NORMAL(0.80-1.50)",
+          "trades": 803,
+          "wins": 251,
+          "losses": 552,
+          "win_rate_pct": 31.257783312577832,
+          "mean_net_return_pct": -0.17113325031133253,
+          "standard_error_pct": 0.024552455311174358,
+          "ci95_low_pct": -0.21925606272123427,
+          "ci95_high_pct": -0.12301043790143079
+        }
+      ],
+      "close_location": [
+        {
+          "bucket": "HIGH(>=0.67)",
+          "trades": 862,
+          "wins": 258,
+          "losses": 604,
+          "win_rate_pct": 29.930394431554525,
+          "mean_net_return_pct": -0.19104408352668215,
+          "standard_error_pct": 0.02341050271497152,
+          "ci95_low_pct": -0.23692866884802632,
+          "ci95_high_pct": -0.14515949820533797
+        },
+        {
+          "bucket": "LOW(<0.33)",
+          "trades": 824,
+          "wins": 272,
+          "losses": 552,
+          "win_rate_pct": 33.00970873786408,
+          "mean_net_return_pct": -0.14485436893203885,
+          "standard_error_pct": 0.024587712176623932,
+          "ci95_low_pct": -0.19304628479822175,
+          "ci95_high_pct": -0.09666245306585594
+        },
+        {
+          "bucket": "MID(0.33-0.67)",
+          "trades": 756,
+          "wins": 230,
+          "losses": 526,
+          "win_rate_pct": 30.423280423280424,
+          "mean_net_return_pct": -0.18365079365079365,
+          "standard_error_pct": 0.025116133212222735,
+          "ci95_low_pct": -0.2328784147467502,
+          "ci95_high_pct": -0.1344231725548371
+        }
+      ],
+      "pressure": [
+        {
+          "bucket": "BEARISH(<=-0.25)",
+          "trades": 708,
+          "wins": 238,
+          "losses": 470,
+          "win_rate_pct": 33.61581920903955,
+          "mean_net_return_pct": -0.13576271186440678,
+          "standard_error_pct": 0.026649293625107384,
+          "ci95_low_pct": -0.18799532736961724,
+          "ci95_high_pct": -0.08353009635919631
+        },
+        {
+          "bucket": "BULLISH(>=0.25)",
+          "trades": 750,
+          "wins": 222,
+          "losses": 528,
+          "win_rate_pct": 29.599999999999998,
+          "mean_net_return_pct": -0.196,
+          "standard_error_pct": 0.025019725195636215,
+          "ci95_low_pct": -0.245038661383447,
+          "ci95_high_pct": -0.14696133861655303
+        },
+        {
+          "bucket": "MIXED",
+          "trades": 984,
+          "wins": 300,
+          "losses": 684,
+          "win_rate_pct": 30.48780487804878,
+          "mean_net_return_pct": -0.18268292682926832,
+          "standard_error_pct": 0.022024602546638357,
+          "ci95_low_pct": -0.2258511478206795,
+          "ci95_high_pct": -0.13951470583785713
+        }
+      ],
+      "sweep": [
+        {
+          "bucket": "NO_SWEEP",
+          "trades": 2203,
+          "wins": 685,
+          "losses": 1518,
+          "win_rate_pct": 31.09396277802996,
+          "mean_net_return_pct": -0.17359055832955061,
+          "standard_error_pct": 0.014796168760962292,
+          "ci95_low_pct": -0.2025910491010367,
+          "ci95_high_pct": -0.14459006755806453
+        },
+        {
+          "bucket": "SWEEP_HIGH",
+          "trades": 129,
+          "wins": 36,
+          "losses": 93,
+          "win_rate_pct": 27.906976744186046,
+          "mean_net_return_pct": -0.22139534883720932,
+          "standard_error_pct": 0.059468815539182505,
+          "ci95_low_pct": -0.33795422729400704,
+          "ci95_high_pct": -0.1048364703804116
+        },
+        {
+          "bucket": "SWEEP_LOW",
+          "trades": 110,
+          "wins": 39,
+          "losses": 71,
+          "win_rate_pct": 35.45454545454545,
+          "mean_net_return_pct": -0.1081818181818182,
+          "standard_error_pct": 0.0687300726225812,
+          "ci95_low_pct": -0.24289276052207737,
+          "ci95_high_pct": 0.026529124158440956
+        }
+      ]
+    }
+  },
+  "SHORT": {
+    "signals_tested": 2520,
+    "resolved_outcomes": 2456,
+    "unresolved_timeouts": 64,
+    "unresolved_pct_of_signals": 2.5396825396825395,
+    "base_cost_result": {
+      "cost_multiplier": 1.0,
+      "round_trip_cost_pct": 0.14,
+      "break_even_win_rate_pct": 42.66666666666667,
+      "trades": 2456,
+      "wins": 814,
+      "losses": 1642,
+      "win_rate_pct": 33.14332247557003,
+      "mean_net_return_pct": -0.14285016286644953,
+      "standard_error_pct": 0.014250691127534375,
+      "ci95_low_pct": -0.1707815174764169,
+      "ci95_high_pct": -0.11491880825648215
+    },
+    "cost_sensitivity": [
+      {
+        "cost_multiplier": 0.0,
+        "round_trip_cost_pct": 0.0,
+        "break_even_win_rate_pct": 33.33333333333333,
+        "trades": 2456,
+        "wins": 814,
+        "losses": 1642,
+        "win_rate_pct": 33.14332247557003,
+        "mean_net_return_pct": -0.0028501628664495114,
+        "standard_error_pct": 0.014250691127534375,
+        "ci95_low_pct": -0.030781517476416886,
+        "ci95_high_pct": 0.02508119174351786
+      },
+      {
+        "cost_multiplier": 0.5,
+        "round_trip_cost_pct": 0.07,
+        "break_even_win_rate_pct": 38.00000000000001,
+        "trades": 2456,
+        "wins": 814,
+        "losses": 1642,
+        "win_rate_pct": 33.14332247557003,
+        "mean_net_return_pct": -0.07285016286644957,
+        "standard_error_pct": 0.014250691127534375,
+        "ci95_low_pct": -0.10078151747641695,
+        "ci95_high_pct": -0.0449188082564822
+      },
+      {
+        "cost_multiplier": 1.0,
+        "round_trip_cost_pct": 0.14,
+        "break_even_win_rate_pct": 42.66666666666667,
+        "trades": 2456,
+        "wins": 814,
+        "losses": 1642,
+        "win_rate_pct": 33.14332247557003,
+        "mean_net_return_pct": -0.14285016286644953,
+        "standard_error_pct": 0.014250691127534375,
+        "ci95_low_pct": -0.1707815174764169,
+        "ci95_high_pct": -0.11491880825648215
+      },
+      {
+        "cost_multiplier": 1.5,
+        "round_trip_cost_pct": 0.21000000000000002,
+        "break_even_win_rate_pct": 47.333333333333336,
+        "trades": 2456,
+        "wins": 814,
+        "losses": 1642,
+        "win_rate_pct": 33.14332247557003,
+        "mean_net_return_pct": -0.21285016286644945,
+        "standard_error_pct": 0.014250691127534375,
+        "ci95_low_pct": -0.24078151747641682,
+        "ci95_high_pct": -0.18491880825648208
+      },
+      {
+        "cost_multiplier": 2.0,
+        "round_trip_cost_pct": 0.28,
+        "break_even_win_rate_pct": 52.0,
+        "trades": 2456,
+        "wins": 814,
+        "losses": 1642,
+        "win_rate_pct": 33.14332247557003,
+        "mean_net_return_pct": -0.28285016286644954,
+        "standard_error_pct": 0.014250691127534375,
+        "ci95_low_pct": -0.3107815174764169,
+        "ci95_high_pct": -0.25491880825648217
+      }
+    ],
+    "regime_breakdown": [
+      {
+        "regime": "BEAR_HIGH_VOL",
+        "trades": 356,
+        "wins": 127,
+        "losses": 229,
+        "win_rate_pct": 35.674157303370784,
+        "mean_net_return_pct": -0.10488764044943821,
+        "standard_error_pct": 0.03813701399649977,
+        "ci95_low_pct": -0.17963618788257776,
+        "ci95_high_pct": -0.030139093016298663
+      },
+      {
+        "regime": "BEAR_LOW_VOL",
+        "trades": 113,
+        "wins": 40,
+        "losses": 73,
+        "win_rate_pct": 35.39823008849557,
+        "mean_net_return_pct": -0.10902654867256639,
+        "standard_error_pct": 0.06777901138051144,
+        "ci95_low_pct": -0.2418734109783688,
+        "ci95_high_pct": 0.02382031363323603
+      },
+      {
+        "regime": "BULL_HIGH_VOL",
+        "trades": 346,
+        "wins": 108,
+        "losses": 238,
+        "win_rate_pct": 31.213872832369944,
+        "mean_net_return_pct": -0.1717919075144509,
+        "standard_error_pct": 0.037420188337908486,
+        "ci95_low_pct": -0.2451354766567515,
+        "ci95_high_pct": -0.09844833837215027
+      },
+      {
+        "regime": "BULL_LOW_VOL",
+        "trades": 223,
+        "wins": 78,
+        "losses": 145,
+        "win_rate_pct": 34.97757847533632,
+        "mean_net_return_pct": -0.11533632286995517,
+        "standard_error_pct": 0.048011050792267515,
+        "ci95_low_pct": -0.20943798242279948,
+        "ci95_high_pct": -0.02123466331711084
+      },
+      {
+        "regime": "SIDEWAYS_HIGH_VOL",
+        "trades": 570,
+        "wins": 181,
+        "losses": 389,
+        "win_rate_pct": 31.75438596491228,
+        "mean_net_return_pct": -0.16368421052631582,
+        "standard_error_pct": 0.029273480290964656,
+        "ci95_low_pct": -0.22106023189660656,
+        "ci95_high_pct": -0.10630818915602509
+      },
+      {
+        "regime": "SIDEWAYS_LOW_VOL",
+        "trades": 848,
+        "wins": 280,
+        "losses": 568,
+        "win_rate_pct": 33.0188679245283,
+        "mean_net_return_pct": -0.14471698113207548,
+        "standard_error_pct": 0.02423856391262878,
+        "ci95_low_pct": -0.19222456640082788,
+        "ci95_high_pct": -0.09720939586332308
+      }
+    ],
+    "feature_bucket_breakdown": {
+      "volume": [
+        {
+          "bucket": "HIGH(>=1.50)",
+          "trades": 387,
+          "wins": 125,
+          "losses": 262,
+          "win_rate_pct": 32.299741602067186,
+          "mean_net_return_pct": -0.15550387596899226,
+          "standard_error_pct": 0.035701979301216075,
+          "ci95_low_pct": -0.22547975539937576,
+          "ci95_high_pct": -0.08552799653860875
+        },
+        {
+          "bucket": "LOW(<0.80)",
+          "trades": 1267,
+          "wins": 419,
+          "losses": 848,
+          "win_rate_pct": 33.07024467245462,
+          "mean_net_return_pct": -0.14394632991318076,
+          "standard_error_pct": 0.019833653830504023,
+          "ci95_low_pct": -0.18282029142096864,
+          "ci95_high_pct": -0.10507236840539289
+        },
+        {
+          "bucket": "NORMAL(0.80-1.50)",
+          "trades": 802,
+          "wins": 270,
+          "losses": 532,
+          "win_rate_pct": 33.66583541147132,
+          "mean_net_return_pct": -0.1350124688279302,
+          "standard_error_pct": 0.025045997388147556,
+          "ci95_low_pct": -0.1841026237086994,
+          "ci95_high_pct": -0.08592231394716099
+        }
+      ],
+      "close_location": [
+        {
+          "bucket": "HIGH(>=0.67)",
+          "trades": 855,
+          "wins": 301,
+          "losses": 554,
+          "win_rate_pct": 35.2046783625731,
+          "mean_net_return_pct": -0.11192982456140353,
+          "standard_error_pct": 0.02451513782136739,
+          "ci95_low_pct": -0.1599794946912836,
+          "ci95_high_pct": -0.06388015443152345
+        },
+        {
+          "bucket": "LOW(<0.33)",
+          "trades": 840,
+          "wins": 261,
+          "losses": 579,
+          "win_rate_pct": 31.071428571428573,
+          "mean_net_return_pct": -0.17392857142857146,
+          "standard_error_pct": 0.023965722600113,
+          "ci95_low_pct": -0.22090138772479295,
+          "ci95_high_pct": -0.12695575513234997
+        },
+        {
+          "bucket": "MID(0.33-0.67)",
+          "trades": 761,
+          "wins": 252,
+          "losses": 509,
+          "win_rate_pct": 33.11432325886991,
+          "mean_net_return_pct": -0.1432851511169514,
+          "standard_error_pct": 0.02560701569738013,
+          "ci95_low_pct": -0.19347490188381644,
+          "ci95_high_pct": -0.09309540035008634
+        }
+      ],
+      "pressure": [
+        {
+          "bucket": "BEARISH(<=-0.25)",
+          "trades": 720,
+          "wins": 223,
+          "losses": 497,
+          "win_rate_pct": 30.97222222222222,
+          "mean_net_return_pct": -0.1754166666666667,
+          "standard_error_pct": 0.025865742117394834,
+          "ci95_low_pct": -0.22611352121676057,
+          "ci95_high_pct": -0.12471981211657282
+        },
+        {
+          "bucket": "BULLISH(>=0.25)",
+          "trades": 745,
+          "wins": 264,
+          "losses": 481,
+          "win_rate_pct": 35.43624161073826,
+          "mean_net_return_pct": -0.10845637583892619,
+          "standard_error_pct": 0.02630407415230274,
+          "ci95_low_pct": -0.16001236117743955,
+          "ci95_high_pct": -0.05690039050041282
+        },
+        {
+          "bucket": "MIXED",
+          "trades": 991,
+          "wins": 327,
+          "losses": 664,
+          "win_rate_pct": 32.996972754793134,
+          "mean_net_return_pct": -0.14504540867810292,
+          "standard_error_pct": 0.022415989952886278,
+          "ci95_low_pct": -0.18898074898576003,
+          "ci95_high_pct": -0.10111006837044581
+        }
+      ],
+      "sweep": [
+        {
+          "bucket": "NO_SWEEP",
+          "trades": 2216,
+          "wins": 736,
+          "losses": 1480,
+          "win_rate_pct": 33.2129963898917,
+          "mean_net_return_pct": -0.14180505415162456,
+          "standard_error_pct": 0.01501081949454565,
+          "ci95_low_pct": -0.17122626036093402,
+          "ci95_high_pct": -0.11238384794231508
+        },
+        {
+          "bucket": "SWEEP_HIGH",
+          "trades": 129,
+          "wins": 45,
+          "losses": 84,
+          "win_rate_pct": 34.883720930232556,
+          "mean_net_return_pct": -0.11674418604651164,
+          "standard_error_pct": 0.06318914278861673,
+          "ci95_low_pct": -0.24059490591220045,
+          "ci95_high_pct": 0.007106533819177155
+        },
+        {
+          "bucket": "SWEEP_LOW",
+          "trades": 111,
+          "wins": 33,
+          "losses": 78,
+          "win_rate_pct": 29.72972972972973,
+          "mean_net_return_pct": -0.19405405405405407,
+          "standard_error_pct": 0.06536965741863689,
+          "ci95_low_pct": -0.3221785825945824,
+          "ci95_high_pct": -0.06592952551352577
+        }
+      ]
+    }
+  }
+}
