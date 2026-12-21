@@ -62,6 +62,36 @@ def test_empty_buckets_are_not_synthesized_and_gaps_are_reported():
     assert report["synthetic_candles_created"] == 0
 
 
+def test_segment_labels_reset_after_missing_buckets():
+    rows = build_subsecond_candles([
+        trade(0, 100), trade(100_000, 101), trade(300_000, 102),
+        trade(400_000, 103), trade(500_000, 104),
+    ], "100ms")
+    assert [row["continuous_segment_id"] for row in rows] == [0, 0, 1, 1, 1]
+    assert [row["segment_index"] for row in rows] == [0, 1, 0, 1, 2]
+    report = validate_subsecond_candles(rows, "100ms")
+    assert report["continuous_segment_count"] == 2
+    assert report["longest_segment_candles"] == 3
+    assert report["median_segment_candles"] == 2
+    assert report["segments_10plus"] == 0
+
+
+def test_gap_free_sample_is_one_continuous_segment():
+    rows = build_subsecond_candles([
+        trade(0, 100), trade(5_000_000, 101), trade(10_000_000, 102)
+    ], "5s")
+    report = validate_subsecond_candles(rows, "5s")
+    assert report["continuous_segment_count"] == 1
+    assert report["longest_segment_candles"] == 3
+    assert report["median_segment_candles"] == 3
+
+
+def test_empty_candle_report_has_zero_segment_statistics():
+    report = validate_subsecond_candles([], "1s")
+    assert report["continuous_segment_count"] == 0
+    assert report["longest_segment_candles"] == 0
+
+
 def test_all_supported_intervals():
     for interval in ("1ms", "10ms", "50ms", "100ms", "250ms", "500ms", "1s", "2s", "5s"):
         assert build_subsecond_candles([trade(0, 100)], interval)[0]["interval"] == interval
