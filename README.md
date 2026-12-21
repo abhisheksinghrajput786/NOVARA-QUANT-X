@@ -154,3 +154,18 @@ python regime_research.py --inputs data/historical/BTCUSDT_1h.csv,data/historica
 The report `data/regime_research/STRATEGY_BY_MARKET_REGIME.csv` compares the fixed SMA, EMA, and RSI baselines within the regimes observed on each symbol. It uses next-open intervals, 1x exposure, and configurable fee/slippage assumptions. It is descriptive research—not an automatic strategy selector, not a prediction, and not proof of an edge. Regime buckets can have very few observations; require larger multi-month, multi-symbol samples and include Futures funding before making any paper-trading decision.
 
 Regime module CI validation is enabled in the Python tests workflow.
+
+
+## Walk-forward validation and risk controls
+
+Run an expanding-window, sequential walk-forward comparison on historical candle CSVs:
+
+```bash
+python walk_forward_research.py --inputs data/historical/BTCUSDT_1h.csv,data/historical/ETHUSDT_1h.csv --symbols BTCUSDT,ETHUSDT --train-candles 120 --test-candles 48
+```
+
+Each test fold selects among the fixed SMA, EMA, and RSI baselines using only the immediately preceding training window. The selected strategy is held fixed for that test fold; if the training window has fewer than the configured minimum number of trades, the fold stays flat. Output is `data/walk_forward/WALK_FORWARD_OOS.csv`. These are sequential out-of-sample fold diagnostics, not a guarantee of future performance.
+
+The pre-trade risk gate is available as `data_engine.risk_controls.assess_trade_risk`. It estimates position quantity from a supplied stop distance and risk budget, caps notional exposure (default 1x equity), and blocks when daily loss, peak-to-equity drawdown, or consecutive-loss limits are reached. It requires the caller to maintain accurate equity, daily loss, drawdown, and loss-streak state. This is a pure decision helper—not a stop-loss execution system, persistent circuit breaker, or exchange order integration.
+
+Default example limits are 0.5% equity risk per trade, 2% daily loss, 10% drawdown, 3 consecutive losses, and 1x maximum notional. These are conservative software defaults for testing only, not personalized investment guidance. Fees, slippage, Futures funding, gaps, and execution failures can cause actual losses to exceed a planned stop risk. No live trading is enabled.
