@@ -1,0 +1,13 @@
+{
+  "task_id": "btc1h-novara-edge-lab-20261221-01",
+  "operation": "edge_lab",
+  "parameters": {
+    "train_lookback": 20000,
+    "test_size": 5000,
+    "min_train_trades": 40,
+    "fee_bps": 5,
+    "slippage_bps": 2,
+    "stride": 12,
+    "horizon": 12
+  }
+}
