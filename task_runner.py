@@ -144,8 +144,25 @@ def validate(task: dict) -> tuple[str, list[str]]:
               "--horizon", str(horizon), "--tp-multipliers", ",".join(map(str, tps)),
               "--sl-multipliers", ",".join(map(str, sls)), "--fee-bps", str(fee),
               "--slippage-bps", str(slip)]
+    elif operation == "microstructure_entry_timing":
+        allowed = common | {"stride", "horizon", "lookbacks", "volume_thresholds", "close_thresholds", "range_thresholds"}
+        if set(args) - allowed:
+            raise ValueError("Unknown parameter(s): " + ", ".join(sorted(set(args) - allowed)))
+        stride, horizon = int(args.get("stride", 12)), int(args.get("horizon", 12))
+        lbs, vs = args.get("lookbacks", [20, 50]), args.get("volume_thresholds", [1.0, 1.5, 2.0])
+        cs, rs = args.get("close_thresholds", [0.6, 0.75]), args.get("range_thresholds", [0.5, 1.0])
+        if not 1 <= stride <= 240 or not 1 <= horizon <= 240:
+            raise ValueError("stride/horizon must be 1..240")
+        for values, low, high, count, label in ((lbs,5,200,3,"lookbacks"),(vs,0.5,10,5,"volume_thresholds"),(cs,0.5,0.95,4,"close_thresholds"),(rs,0,5,4,"range_thresholds")):
+            if not isinstance(values,list) or not 1 <= len(values) <= count or any(not low <= float(x) <= high for x in values):
+                raise ValueError(label + " outside safe limits")
+        cmd = base + ["microstructure_entry_timing.py", "--input", "data/historical/BTCUSDT_1h.csv",
+              "--train-lookback", str(train), "--test-size", str(test), "--min-train-trades", str(minimum),
+              "--stride", str(stride), "--horizon", str(horizon), "--lookbacks", ",".join(map(str,lbs)),
+              "--volume-thresholds", ",".join(map(str,vs)), "--close-thresholds", ",".join(map(str,cs)),
+              "--range-thresholds", ",".join(map(str,rs)), "--fee-bps", str(fee), "--slippage-bps", str(slip)]
     else:
-        raise ValueError("Unsupported operation; allowed: edge_discovery, entry_edge_discovery, probability_calibration, trade_path_analysis, dynamic_atr_walk_forward")
+        raise ValueError("Unsupported operation; allowed: edge_discovery, entry_edge_discovery, probability_calibration, trade_path_analysis, dynamic_atr_walk_forward, microstructure_entry_timing")
     return task_id, cmd
 
 
