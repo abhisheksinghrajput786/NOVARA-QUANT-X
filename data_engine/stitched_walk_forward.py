@@ -4,8 +4,8 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from data_engine.strategy_research import build_targets, evaluate_targets
-from data_engine.walk_forward import STRATEGIES
+from data_engine.advanced_strategies import build_all_targets
+from data_engine.strategy_research import evaluate_targets
 
 
 def run_stitched_walk_forward(
@@ -31,8 +31,9 @@ def run_stitched_walk_forward(
     if min_train_trades < 0:
         raise ValueError("min_train_trades must be non-negative")
 
-    closes = [float(row["close"]) for row in candles]
-    targets = {name: build_targets(closes, name) for name in STRATEGIES}
+    # Build all six fixed candidates once from past-only indicator calculations.
+    targets = build_all_targets(candles)
+    strategy_names = tuple(sorted(targets))
     fee, slip = fee_bps / 10000.0, slippage_bps / 10000.0
     cash, direction, qty, entry, entry_fee = initial_equity, 0, 0.0, 0.0, 0.0
     trades: list[dict[str, Any]] = []
@@ -75,13 +76,20 @@ def run_stitched_walk_forward(
             continue
         train_start = max(0, test_start - train_candles)
         scores = []
-        for name in STRATEGIES:
+        candidate_diagnostics: dict[str, dict[str, float | int]] = {}
+        for name in strategy_names:
             train_result = evaluate_targets(
                 candles, targets[name], start_index=train_start,
                 end_index=test_start, initial_equity=initial_equity,
                 fee_bps=fee_bps, slippage_bps=slippage_bps,
             )
             score = train_result["return_pct"] - 0.5 * train_result["max_drawdown_pct"]
+            candidate_diagnostics[name] = {
+                "score": score,
+                "return_pct": train_result["return_pct"],
+                "max_drawdown_pct": train_result["max_drawdown_pct"],
+                "trades": train_result["trades"],
+            }
             if train_result["trades"] >= min_train_trades:
                 scores.append((score, name))
         selected = max(scores, key=lambda item: (item[0], item[1]))[1] if scores else "flat"
@@ -111,6 +119,12 @@ def run_stitched_walk_forward(
             "end_equity": end_equity,
             "return_pct": (end_equity / start_equity - 1.0) * 100.0 if start_equity else 0.0,
             "closed_trades": len(trades) - start_trade_count,
+            # Persist all six training-window scores so selection is auditable.
+            **{
+                f"train_{metric}_{name}": value
+                for name, metrics in candidate_diagnostics.items()
+                for metric, value in metrics.items()
+            },
         })
 
     # One final liquidation makes the stitched account fully realized.
