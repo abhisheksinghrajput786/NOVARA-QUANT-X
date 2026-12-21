@@ -90,8 +90,8 @@ def evaluate_targets(
     """Evaluate a segment; position changes fill at next open after a close signal."""
     if len(candles) != len(targets):
         raise ValueError("targets length must match candles")
-    if start_index < 1 or start_index >= len(candles):
-        raise ValueError("split leaves too few out-of-sample candles")
+    if start_index < 0 or end_index > len(candles) or end_index - start_index < 2:
+        raise ValueError("segment must contain at least two candles")
     if initial_equity <= 0 or not math.isfinite(initial_equity):
         raise ValueError("initial_equity must be finite and positive")
     if not 0 <= fee_bps < 10000 or not 0 <= slippage_bps < 10000:
@@ -170,13 +170,13 @@ def run_research(
     results = []
     for strategy in ("sma", "ema", "rsi"):
         targets = build_targets(closes, strategy)
-        for segment, start in (("in_sample", 1), ("out_of_sample", split)):
+        for segment, start, end in (("in_sample", 0, split), ("out_of_sample", split - 1, len(candles))):
             result = evaluate_targets(
-                candles, targets, start_index=start, initial_equity=initial_equity,
-                fee_bps=fee_bps, slippage_bps=slippage_bps,
+                candles, targets, start_index=start, end_index=end,
+                initial_equity=initial_equity, fee_bps=fee_bps, slippage_bps=slippage_bps,
             )
             results.append({"strategy": strategy, "segment": segment,
-                            "candles": (end - start if segment == "in_sample" else end - start - 1), **{
+                            "candles": end - start - 1, **{
                                 key: value for key, value in result.items() if key != "trade_details"
                             }})
     return results
