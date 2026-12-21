@@ -54,3 +54,10 @@ def test_in_sample_and_out_of_sample_use_disjoint_candle_windows():
     split = int(len(candles) * 0.7)
     assert in_sample["candles"] == split - 1
     assert out_sample["candles"] == len(candles) - split
+
+def test_research_segments_have_expected_candle_counts():
+    rows = run_research(make_candles(140), split_ratio=0.7)
+    in_sample = next(row for row in rows if row["strategy"] == "ema" and row["segment"] == "in_sample")
+    out_sample = next(row for row in rows if row["strategy"] == "ema" and row["segment"] == "out_of_sample")
+    assert in_sample["candles"] == 97
+    assert out_sample["candles"] == 42
