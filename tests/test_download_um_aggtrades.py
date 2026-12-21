@@ -1,6 +1,6 @@
 import pytest
 
-from download_um_aggtrades import normalize_aggregate_trade
+from download_um_aggtrades import normalize_aggregate_trade, parse_time_ms
 
 
 def sample(**updates):
@@ -40,3 +40,17 @@ def test_normalize_um_aggregate_trade_keeps_timestamp_units_explicit():
 def test_normalize_rejects_invalid_aggregate_trade(updates):
     with pytest.raises(ValueError):
         normalize_aggregate_trade(sample(**updates))
+
+
+def test_parse_time_ms_accepts_unix_milliseconds():
+    assert parse_time_ms("1760000000123") == 1760000000123
+
+
+def test_parse_time_ms_normalizes_timezone_to_utc():
+    assert parse_time_ms("2026-12-20T10:00:00+05:30") == parse_time_ms("2026-12-20T04:30:00Z")
+
+
+@pytest.mark.parametrize("value", ["", "not-a-date", "2026-12-20T10:00:00", "-1"])
+def test_parse_time_ms_rejects_invalid_or_timezone_naive_values(value):
+    with pytest.raises(ValueError):
+        parse_time_ms(value)
