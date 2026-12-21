@@ -1,13 +1,15 @@
-"""Build genuine sub-second OHLCV candles from timestamped trade records.
+"""Build observed short-interval OHLCV bars from timestamped trade records.
 
-Input timestamps must be Unix microseconds. This module never fabricates empty
-buckets and is research-only; it does not connect to an exchange or place orders.
+Input timestamps must be Unix microseconds. Empty buckets are never fabricated.
+This module is research-only and does not connect to an exchange or place orders.
 """
 from __future__ import annotations
 
 import math
 from typing import Any
 
+# Source timestamps may be millisecond-precision; shorter intervals are only
+# exploratory and do not imply corresponding execution-time accuracy.
 SUBSECOND_INTERVAL_US = {
     "1ms": 1_000,
     "10ms": 10_000,
@@ -15,6 +17,9 @@ SUBSECOND_INTERVAL_US = {
     "100ms": 100_000,
     "250ms": 250_000,
     "500ms": 500_000,
+    "1s": 1_000_000,
+    "2s": 2_000_000,
+    "5s": 5_000_000,
 }
 
 
@@ -22,14 +27,14 @@ def interval_us(interval: str) -> int:
     try:
         return SUBSECOND_INTERVAL_US[interval]
     except KeyError as exc:
-        raise ValueError(f"unsupported sub-second interval: {interval}") from exc
+        raise ValueError(f"unsupported interval: {interval}") from exc
 
 
 def build_subsecond_candles(
     trades: list[dict[str, Any]],
     interval: str,
 ) -> list[dict[str, Any]]:
-    """Aggregate ordered trades into observed UTC-aligned sub-second OHLCV bars.
+    """Aggregate ordered trades into observed UTC-aligned OHLCV bars.
 
     Each trade requires timestamp_us, price, quantity, and is_buyer_maker.
     Optional trade_id is preserved only for input validation. Empty time buckets
@@ -106,7 +111,7 @@ def validate_subsecond_candles(
     candles: list[dict[str, Any]],
     interval: str,
 ) -> dict[str, Any]:
-    """Validate observed sub-second bars; report missing buckets without filling."""
+    """Validate observed bars; report missing buckets without filling."""
     width = interval_us(interval)
     previous = None
     gaps = []
@@ -115,7 +120,7 @@ def validate_subsecond_candles(
             start = row["open_time_us"]
             values = [float(row[k]) for k in ("open", "high", "low", "close", "volume")]
         except (KeyError, TypeError, ValueError, OverflowError) as exc:
-            raise ValueError(f"invalid sub-second candle at index {index}") from exc
+            raise ValueError(f"invalid candle at index {index}") from exc
         if not isinstance(start, int) or start < 0 or start % width:
             raise ValueError(f"open_time_us is not aligned to {interval} at index {index}")
         if not all(math.isfinite(v) for v in values):
@@ -125,7 +130,7 @@ def validate_subsecond_candles(
             raise ValueError(f"invalid OHLCV range at index {index}")
         if previous is not None:
             if start <= previous:
-                raise ValueError("sub-second candles must be strictly increasing")
+                raise ValueError("candles must be strictly increasing")
             if start - previous > width:
                 gaps.append({
                     "previous_open_time_us": previous,
