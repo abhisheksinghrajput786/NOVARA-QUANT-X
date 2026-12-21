@@ -62,3 +62,28 @@ def test_regime_calibration_uses_labelled_global_fallback_when_groups_are_sparse
         assert side_report["overall"]["evaluated_signals"] > 0
         for regime_report in side_report["by_regime"].values():
             assert sum(regime_report["training_match_counts"].values()) == regime_report["evaluated_signals"]
+
+
+
+def test_profitability_audit_partitions_signals_by_tier_and_period():
+    report = run_regime_probability_calibration(
+        make_candles(), start_index=500, lookback=450, horizon=5,
+        min_samples=2, fee_bps=5, slippage_bps=2,
+        ema_period=10, slope_lookback=2,
+        trend_threshold_pct=0.01, volatility_period=5, volatility_history=10,
+    )
+    for side in ("LONG", "SHORT"):
+        side_report = report[side]
+        audit = side_report["profitability_audit"]
+        assert sum(
+            item["evaluated_signals"]
+            for item in audit["by_training_match"].values()
+        ) == side_report["overall"]["evaluated_signals"]
+        assert sum(
+            item["evaluated_signals"]
+            for item in audit["by_evaluation_period"].values()
+        ) == side_report["overall"]["evaluated_signals"]
+        assert set(audit["cost_sensitivity"]) == {"0.5x", "1.0x", "1.5x", "2.0x"}
+        assert audit["cost_sensitivity"]["1.0x"]["round_trip_cost_pct"] == 0.14
+        for scenario in audit["cost_sensitivity"].values():
+            assert 0 < scenario["break_even_win_rate"] < 1
