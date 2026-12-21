@@ -18,7 +18,6 @@ def build_advanced_targets(candles: list[dict[str, Any]]) -> dict[str, list[int 
     highs = [float(c["high"]) for c in candles]
     lows = [float(c["low"]) for c in candles]
     volumes = [float(c["volume"]) for c in candles]
-    opens = [float(c["open"]) for c in candles]
     count = len(candles)
 
     # UTC-day anchored VWAP (hlc3 * volume), plus EMA trend and volume confirmation.
@@ -40,7 +39,13 @@ def build_advanced_targets(candles: list[dict[str, Any]]) -> dict[str, list[int 
     vol_avg = sma(volumes, 20)
     vwap_trend: list[int | None] = [None] * count
     for i in range(count):
-        if vwap[i] is None or trend[i] is None or i < 10 or vol_avg[i] is None:
+        if (
+            vwap[i] is None
+            or trend[i] is None
+            or i < 10
+            or trend[i - 10] is None
+            or vol_avg[i] is None
+        ):
             continue
         rising = trend[i] > trend[i - 10]
         falling = trend[i] < trend[i - 10]
