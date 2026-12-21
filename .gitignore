@@ -235,3 +235,6 @@ data/research/*
 
 # Generated offline paper-trading reports (keep results out of Git)
 data/paper_trading/*
+
+# Persistent live paper account state and generated reports
+data/live_paper/*
