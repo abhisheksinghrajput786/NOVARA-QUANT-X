@@ -41,7 +41,7 @@ def test_risk_sizing_is_capped_by_one_x_notional_by_default():
     result = assess_trade_risk(equity=1000, price=100, stop_distance_pct=1)
     assert result["allowed"] is True
     assert result["notional"] == pytest.approx(500)
-    assert result["quantity"] == pytest.approx(10)
+    assert result["quantity"] == pytest.approx(5)
     assert result["risk_amount"] == pytest.approx(5)
 
 
