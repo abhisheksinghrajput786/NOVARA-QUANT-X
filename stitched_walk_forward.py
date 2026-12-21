@@ -56,7 +56,13 @@ def main() -> None:
     print(f"Folds: {folds_path}")
     print(f"Equity curve: {equity_path}")
     print(f"Trades: {trade_path}")
-    print("Research only: carries position/equity across folds; final position is liquidated once.")
+    selections = {}
+    for row in result["folds"]:
+        name = row["selected_strategy"]
+        selections[name] = selections.get(name, 0) + 1
+    print(f"Strategy selections: {selections}")
+    print("Each fold records training return, drawdown, trades and score for all six candidates.")
+    print("Research only: selects from six candidates using prior training data; one portfolio carries across OOS folds.")
     print("Funding, liquidation, market impact and intrabar execution are not modeled; no live orders.")
 
 
