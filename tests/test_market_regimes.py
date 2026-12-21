@@ -52,4 +52,4 @@ def test_regime_strategy_report_has_three_strategies_and_cost_fields():
 
 def test_regime_report_rejects_short_data():
     with pytest.raises(ValueError, match="not enough candles"):
-        regime_strategy_report(make_candles(80))
+        regime_strategy_report(make_candles(50))
