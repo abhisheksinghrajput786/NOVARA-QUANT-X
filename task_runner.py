@@ -172,8 +172,24 @@ def validate(task: dict) -> tuple[str, list[str]]:
               "--train-lookback", str(train), "--test-size", str(test),
               "--min-train-trades", str(minimum), "--stride", str(stride),
               "--horizon", str(horizon), "--fee-bps", str(fee), "--slippage-bps", str(slip)]
+    elif operation == "liquidity_sweep_validation":
+        allowed = {"symbols", "horizon", "holdout_fraction"}
+        if set(args) - allowed:
+            raise ValueError("Unknown parameter(s): " + ", ".join(sorted(set(args) - allowed)))
+        symbols = args.get("symbols", ["BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT"])
+        if not isinstance(symbols, list) or not 1 <= len(symbols) <= 10:
+            raise ValueError("symbols must contain 1..10 symbols")
+        symbols = [str(x).upper() for x in symbols]
+        if any(not re.fullmatch(r"[A-Z0-9]{3,20}", x) for x in symbols):
+            raise ValueError("Invalid symbol")
+        horizon = int(args.get("horizon", 12))
+        holdout = float(args.get("holdout_fraction", 0.30))
+        if not 1 <= horizon <= 240 or not 0.1 <= holdout <= 0.5:
+            raise ValueError("horizon/holdout_fraction outside safe limits")
+        cmd = base + ["liquidity_sweep_validation.py", "--symbols", ",".join(symbols),
+              "--horizon", str(horizon), "--holdout-fraction", str(holdout)]
     else:
-        raise ValueError("Unsupported operation; allowed: edge_discovery, entry_edge_discovery, probability_calibration, trade_path_analysis, dynamic_atr_walk_forward, microstructure_entry_timing, edge_lab")
+        raise ValueError("Unsupported operation; allowed: edge_discovery, entry_edge_discovery, probability_calibration, trade_path_analysis, dynamic_atr_walk_forward, microstructure_entry_timing, edge_lab, liquidity_sweep_validation")
     return task_id, cmd
 
 
