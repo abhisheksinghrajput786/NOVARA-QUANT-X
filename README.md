@@ -184,3 +184,27 @@ Choose `sma`, `ema`, or `rsi`. Signals are formed from completed candle closes a
 Three CSV outputs are written under `data/paper_trading/`: summary, trades, and equity curve. These generated files are excluded from Git. This is a **historical replay**, not a live market paper account or live data stream. No Binance API key, exchange connection, or real order is used.
 
 Important limitations: funding is excluded (no funding-rate series is supplied); `--stop-distance-pct` is a position-sizing assumption only and does not create or execute a stop order; fills are simplified next-open estimates with fixed slippage; gaps, partial fills, order-book depth, liquidation, and market impact are not modeled. A risk gate cannot guarantee the realized loss stays within its planned risk budget. Compare multiple symbols and unseen time periods before drawing conclusions. This is not evidence of profitability.
+
+
+## Continuous live-data paper trading (local device only)
+
+When your network is permitted to reach Binance USD-M Futures public market data, start a persistent virtual account:
+
+```bash
+python run_live_paper.py --symbol BTCUSDT --interval 1m --strategy ema
+```
+
+The runner polls public klines (default every 15 seconds), waits for completed candles, calculates the chosen fixed strategy from past closes, and applies the signal at the next candle's recorded open. It stores a restartable virtual account state plus status, trade, and equity reports under `data/live_paper/`. Stop it with Ctrl+C. To perform one fetch/process cycle use `--once`.
+
+**Run this on a device you control, not GitHub Actions.** Actions runners are temporary and not suitable for a persistent process; their earlier Binance REST access returned HTTP 451. Android users can run it locally with Termux and Python if their own network is permitted to access the endpoint. Example setup after installing Termux:
+
+```bash
+pkg update && pkg install python git
+git clone https://github.com/abhisheksinghrajput786/NOVARA-QUANT-X.git
+cd NOVARA-QUANT-X
+python run_live_paper.py --symbol BTCUSDT --interval 1m --strategy ema
+```
+
+If Binance returns HTTP 451, the program stops and reports the restriction. It does not use proxies, VPNs, or geographic restriction workarounds. Availability depends on local network and applicable rules; no guarantee is made that the endpoint is accessible from India or any particular connection.
+
+This is still **paper trading only**: no API credentials, no account balances, no orders, and no real positions. Default position cap is 1x virtual equity. Fees and fixed slippage are modeled; funding is excluded. The stop-distance value is only a sizing assumption—there are no stop orders or liquidation simulation. The process must remain running on your device; Android battery optimization or app suspension can interrupt it. Do not treat this as a continuously monitored or production-grade trading service.
