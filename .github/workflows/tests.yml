@@ -16,3 +16,16 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install --upgrade pip pytest
       - run: python -m pytest -q
+
+      - name: Smoke-test official Binance historical archive
+        run: |
+          python - <<'PY'
+          from data_engine.binance_archive import download_month
+
+          rows = download_month("BTCUSDT", "1h", 2026, 10)
+          if not rows:
+              raise SystemExit("Archive returned no BTCUSDT 1h candles for October 2026")
+          print(f"Downloaded and parsed {len(rows)} BTCUSDT 1h candles")
+          print(f"First open_time: {rows[0]['open_time']}")
+          print(f"Last open_time: {rows[-1]['open_time']}")
+          PY
