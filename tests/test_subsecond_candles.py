@@ -43,6 +43,16 @@ def test_supports_one_millisecond_and_half_second_intervals():
     ], "500ms")) == 2
 
 
+def test_supports_one_two_and_five_second_bars():
+    for interval, width in (("1s", 1_000_000), ("2s", 2_000_000), ("5s", 5_000_000)):
+        rows = build_subsecond_candles([
+            trade(1, 100), trade(width + 1, 101)
+        ], interval)
+        assert len(rows) == 2
+        assert rows[1]["open_time_us"] == width
+        assert rows[0]["interval"] == interval
+
+
 def test_empty_buckets_are_not_synthesized_and_gaps_are_reported():
     rows = build_subsecond_candles([
         trade(0, 100), trade(300_000, 101)
@@ -52,8 +62,8 @@ def test_empty_buckets_are_not_synthesized_and_gaps_are_reported():
     assert report["synthetic_candles_created"] == 0
 
 
-def test_all_supported_subsecond_intervals():
-    for interval in ("1ms", "10ms", "50ms", "100ms", "250ms", "500ms"):
+def test_all_supported_intervals():
+    for interval in ("1ms", "10ms", "50ms", "100ms", "250ms", "500ms", "1s", "2s", "5s"):
         assert build_subsecond_candles([trade(0, 100)], interval)[0]["interval"] == interval
 
 
