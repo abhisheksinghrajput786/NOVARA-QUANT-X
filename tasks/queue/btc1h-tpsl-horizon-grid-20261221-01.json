@@ -1,0 +1,38 @@
+{
+  "task_id": "btc1h-tpsl-horizon-grid-20261221-01",
+  "operation": "edge_discovery",
+  "created_at": "2026-12-21T00:00:00Z",
+  "purpose": "Exploratory nested chronological TP/SL/horizon selection after negative multi-horizon probability calibration; research only.",
+  "parameters": {
+    "train_lookback": 20000,
+    "test_size": 5000,
+    "min_train_trades": 100,
+    "fee_bps": 5,
+    "slippage_bps": 2,
+    "targets": [
+      0.005,
+      0.0075,
+      0.01,
+      0.015
+    ],
+    "stops": [
+      0.003,
+      0.005,
+      0.0075,
+      0.01
+    ],
+    "horizons": [
+      6,
+      12,
+      24,
+      48
+    ]
+  },
+  "safety": {
+    "historical_data_only": true,
+    "forecast": false,
+    "order_placed": false,
+    "live_trading": false,
+    "require_independent_holdout_before_any_paper_candidate": true
+  }
+}
