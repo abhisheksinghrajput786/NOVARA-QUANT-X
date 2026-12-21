@@ -12,10 +12,37 @@ from pathlib import Path
 from typing import Any
 
 REQUIRED_FIELDS = ("open_time", "open", "high", "low", "close", "volume")
+EXPECTED_INTERVAL_MS = 3_600_000
 
 
-def load_candles_csv(path: str | Path) -> list[dict[str, Any]]:
-    """Load, validate, sort-check, and return OHLCV candles from project CSV."""
+def find_candle_gaps(candles: list[dict[str, Any]], expected_interval_ms: int = EXPECTED_INTERVAL_MS) -> list[dict[str, int]]:
+    """Return explicit missing-hour intervals; never infer or synthesize candles."""
+    if expected_interval_ms <= 0:
+        raise ValueError("expected_interval_ms must be positive")
+    gaps = []
+    for previous, current in zip(candles, candles[1:]):
+        delta = int(current["open_time"]) - int(previous["open_time"])
+        if delta > expected_interval_ms and delta % expected_interval_ms == 0:
+            missing = delta // expected_interval_ms - 1
+            gaps.append({
+                "previous_open_time": int(previous["open_time"]),
+                "next_open_time": int(current["open_time"]),
+                "missing_candles": missing,
+            })
+        elif delta != expected_interval_ms:
+            raise ValueError(
+                f"timestamps are not on a continuous {expected_interval_ms} ms grid: "
+                f"delta={delta} ms"
+            )
+    return gaps
+
+
+def load_candles_csv(path: str | Path, *, allow_gaps: bool = False) -> list[dict[str, Any]]:
+    """Load and validate OHLCV candles; reject hourly gaps unless explicitly allowed.
+
+    Research runners use the safe default. allow_gaps=True is intended only
+    for diagnostics; downstream outcome calculations must segment the data first.
+    """
     source = Path(path)
     if not source.is_file():
         raise FileNotFoundError(source)
@@ -55,6 +82,16 @@ def load_candles_csv(path: str | Path) -> list[dict[str, Any]]:
             previous_time = candle["open_time"]
     if not candles:
         raise ValueError("CSV contains no candles")
+    gaps = find_candle_gaps(candles)
+    if gaps and not allow_gaps:
+        missing_count = sum(item["missing_candles"] for item in gaps)
+        first = gaps[0]
+        raise ValueError(
+            f"CSV contains {missing_count} missing hourly candles across {len(gaps)} gaps; "
+            f"first gap: {first['previous_open_time']} -> {first['next_open_time']}. "
+            "Research on gapped data is blocked to prevent indicators and trade outcomes "
+            "from crossing missing intervals. Use the dataset gap audit; do not synthesize candles."
+        )
     return candles
 
 
