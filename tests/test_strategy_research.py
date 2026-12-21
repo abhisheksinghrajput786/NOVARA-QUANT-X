@@ -17,7 +17,7 @@ def test_sma_and_ema_have_expected_warmup_and_values():
     values = ema([1, 2, 3, 4], 2)
     assert values[:1] == [None]
     assert values[1] == pytest.approx(1.5)
-    assert values[2] == pytest.approx(2.5 + (1.0 / 3.0))
+    assert values[2] == pytest.approx(2.5)
 
 
 def test_rsi_is_bounded_and_handles_monotonic_gain():
