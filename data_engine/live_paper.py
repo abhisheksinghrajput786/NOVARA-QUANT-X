@@ -117,7 +117,7 @@ class LivePaperAccount:
         net = gross - s["entry_fee"] - exit_fee
         s["cash"] += gross - exit_fee
         s["trades"].append({
-            "entry_open_time": s["entry_time"], "exit_open_time": timestamp,
+            "entry_timestamp_ms": s["entry_time"], "exit_timestamp_ms": timestamp,
             "side": "LONG" if direction == 1 else "SHORT",
             "quantity": s["quantity"], "entry_price": s["entry_price"],
             "exit_price": fill, "gross_pnl": gross, "entry_fee": s["entry_fee"],
@@ -148,7 +148,7 @@ class LivePaperAccount:
         execution_candle: dict[str, Any], strategy: str,
         *, observed_time_ms: int | None = None,
     ) -> bool:
-        """Process one completed signal candle and its following candle's open."""
+        """Process a completed signal at the latest price observed after its close."""
         s, cfg = self.state, self.config
         if signal_index < 0 or signal_index >= len(history):
             raise ValueError("signal_index is outside history")
@@ -225,7 +225,7 @@ class LivePaperAccount:
             "funding_included": False, "stop_orders_simulated": False,
             "live_orders_enabled": False, "last_signal_open_time": s["last_signal_open_time"],
         }, indent=2), encoding="utf-8")
-        trade_fields = ["entry_open_time", "exit_open_time", "side", "quantity", "entry_price",
+        trade_fields = ["entry_timestamp_ms", "exit_timestamp_ms", "side", "quantity", "entry_price",
                         "exit_price", "gross_pnl", "entry_fee", "exit_fee", "net_pnl"]
         with trades.open("w", newline="", encoding="utf-8") as handle:
             writer = csv.DictWriter(handle, fieldnames=trade_fields)
