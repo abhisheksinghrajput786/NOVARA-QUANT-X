@@ -1,0 +1,42 @@
+import pytest
+
+from download_um_aggtrades import normalize_aggregate_trade
+
+
+def sample(**updates):
+    row = {
+        "a": 123,
+        "p": "67250.50",
+        "q": "0.004",
+        "f": 900,
+        "l": 902,
+        "T": 1760000000123,
+        "m": True,
+    }
+    row.update(updates)
+    return row
+
+
+def test_normalize_um_aggregate_trade_keeps_timestamp_units_explicit():
+    result = normalize_aggregate_trade(sample())
+    assert result["aggregate_trade_id"] == 123
+    assert result["timestamp_ms"] == 1760000000123
+    assert result["timestamp_us"] == 1760000000123000
+    assert result["is_buyer_maker"] == "true"
+
+
+@pytest.mark.parametrize(
+    "updates",
+    [
+        {"a": -1},
+        {"f": 903, "l": 902},
+        {"T": -1},
+        {"p": "0"},
+        {"q": "-0.1"},
+        {"m": "true"},
+        {"p": "not-a-price"},
+    ],
+)
+def test_normalize_rejects_invalid_aggregate_trade(updates):
+    with pytest.raises(ValueError):
+        normalize_aggregate_trade(sample(**updates))
