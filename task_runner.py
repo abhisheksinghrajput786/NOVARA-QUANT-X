@@ -161,8 +161,19 @@ def validate(task: dict) -> tuple[str, list[str]]:
               "--stride", str(stride), "--horizon", str(horizon), "--lookbacks", ",".join(map(str,lbs)),
               "--volume-thresholds", ",".join(map(str,vs)), "--close-thresholds", ",".join(map(str,cs)),
               "--range-thresholds", ",".join(map(str,rs)), "--fee-bps", str(fee), "--slippage-bps", str(slip)]
+    elif operation == "edge_lab":
+        allowed = common | {"stride", "horizon"}
+        if set(args) - allowed:
+            raise ValueError("Unknown parameter(s): " + ", ".join(sorted(set(args) - allowed)))
+        stride, horizon = int(args.get("stride", 12)), int(args.get("horizon", 12))
+        if not 1 <= stride <= 240 or not 1 <= horizon <= 240:
+            raise ValueError("stride/horizon must be 1..240")
+        cmd = base + ["edge_lab.py", "--input", "data/historical/BTCUSDT_1h.csv",
+              "--train-lookback", str(train), "--test-size", str(test),
+              "--min-train-trades", str(minimum), "--stride", str(stride),
+              "--horizon", str(horizon), "--fee-bps", str(fee), "--slippage-bps", str(slip)]
     else:
-        raise ValueError("Unsupported operation; allowed: edge_discovery, entry_edge_discovery, probability_calibration, trade_path_analysis, dynamic_atr_walk_forward, microstructure_entry_timing")
+        raise ValueError("Unsupported operation; allowed: edge_discovery, entry_edge_discovery, probability_calibration, trade_path_analysis, dynamic_atr_walk_forward, microstructure_entry_timing, edge_lab")
     return task_id, cmd
 
 
