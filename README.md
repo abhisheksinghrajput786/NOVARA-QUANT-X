@@ -358,3 +358,11 @@ python download_um_aggtrades.py --symbol BTCUSDT --start-time 2026-12-20T00:00:0
 ```
 
 For a later sample, change both UTC timestamps and the output directory. The seven-day maximum applies to each requested window, and `--max-records` is a hard cap: if reached, the downloaded file covers only the beginning of that requested window. Always inspect the CSV's first/last timestamps and record count; do not assume a requested two-hour window was fully covered. Binance aggTrades are compressed aggregate records with millisecond timestamps, not raw individual fills or true microsecond data. No synthetic trades are created and no live orders are placed.
+
+Build observed 1-second, 2-second, and 5-second bars from a downloaded sample (these are still derived from compressed aggTrades, not raw fills):
+
+```bash
+python build_um_subsecond_candles.py --input data/trades/samples/2026-12-20_0000_utc/BTCUSDT_um_aggTrades.csv --out-dir data/trades/samples/2026-12-20_0000_utc/seconds --intervals 1s,2s,5s
+```
+
+The builder omits empty buckets and reports gaps. Do not forward-fill missing bars or run indicators/trades across a gap. Compare coverage, continuous-segment lengths, OHLC validity, and volume/trade-count reconciliation before considering any interval for research.
