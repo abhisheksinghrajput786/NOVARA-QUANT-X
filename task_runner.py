@@ -188,8 +188,19 @@ def validate(task: dict) -> tuple[str, list[str]]:
             raise ValueError("horizon/holdout_fraction outside safe limits")
         cmd = base + ["liquidity_sweep_validation.py", "--symbols", ",".join(symbols),
               "--horizon", str(horizon), "--holdout-fraction", str(holdout)]
+    elif operation == "dataset_quality_audit":
+        allowed = {"symbols"}
+        if set(args) - allowed:
+            raise ValueError("Unknown parameter(s): " + ", ".join(sorted(set(args) - allowed)))
+        symbols = args.get("symbols", ["BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT"])
+        if not isinstance(symbols, list) or not 1 <= len(symbols) <= 10:
+            raise ValueError("symbols must contain 1..10 symbols")
+        symbols = [str(x).upper() for x in symbols]
+        if any(not re.fullmatch(r"[A-Z0-9]{3,20}", x) for x in symbols):
+            raise ValueError("Invalid symbol")
+        cmd = base + ["dataset_quality_audit.py", "--symbols", ",".join(symbols)]
     else:
-        raise ValueError("Unsupported operation; allowed: edge_discovery, entry_edge_discovery, probability_calibration, trade_path_analysis, dynamic_atr_walk_forward, microstructure_entry_timing, edge_lab, liquidity_sweep_validation")
+        raise ValueError("Unsupported operation; allowed: edge_discovery, entry_edge_discovery, probability_calibration, trade_path_analysis, dynamic_atr_walk_forward, microstructure_entry_timing, edge_lab, liquidity_sweep_validation, dataset_quality_audit")
     return task_id, cmd
 
 
