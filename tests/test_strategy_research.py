@@ -45,3 +45,12 @@ def test_research_reports_all_strategies_and_both_segments():
 def test_research_rejects_short_dataset():
     with pytest.raises(ValueError, match="at least"):
         run_research(make_candles(60))
+
+def test_in_sample_and_out_of_sample_use_disjoint_candle_windows():
+    candles = make_candles(140)
+    rows = run_research(candles, split_ratio=0.7)
+    in_sample = next(row for row in rows if row["strategy"] == "ema" and row["segment"] == "in_sample")
+    out_sample = next(row for row in rows if row["strategy"] == "ema" and row["segment"] == "out_of_sample")
+    split = int(len(candles) * 0.7)
+    assert in_sample["candles"] == split - 1
+    assert out_sample["candles"] == len(candles) - split
