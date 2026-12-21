@@ -65,3 +65,8 @@ def test_archive_history_requires_aware_dates():
             "BTCUSDT", "1h", datetime(2026, 1, 1),
             datetime(2026, 2, 1, tzinfo=timezone.utc),
         )
+
+
+def test_download_month_rejects_unsupported_interval():
+    with pytest.raises(ValueError, match="Unsupported interval"):
+        binance_archive.download_month("BTCUSDT", "2x", 2026, 12)
