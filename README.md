@@ -246,3 +246,21 @@ python stitched_walk_forward.py --input data/historical/BTCUSDT_1h.csv --symbol 
 ```
 
 Outputs are written under `data/walk_forward/` as `BTCUSDT_STITCHED_SUMMARY.csv`, `BTCUSDT_STITCHED_FOLDS.csv`, `BTCUSDT_STITCHED_EQUITY.csv`, and `BTCUSDT_STITCHED_TRADES.csv`. The portfolio starts flat at the first OOS boundary, maintains a single 1x-notional virtual position across folds, and charges configured fees/adverse slippage on position changes and final liquidation. The final return is compounded from the one continuous equity curve; maximum drawdown is measured on that curve. This remains a simplified research simulation: no Futures funding, liquidation, order-book/market impact, intrabar stops, or live orders. Fold selection is based on a rolling training window and is not a profitability guarantee.
+
+## Advanced OHLCV strategy research (research only)
+
+Compare the three fixed baselines with three transparent candidates inspired by public technical-analysis concepts:
+
+- `vwap_ema_volume`: UTC-day anchored HLC3 VWAP, EMA(50) trend/slope and 1.2x average-volume confirmation.
+- `volume_breakout_20`: close beyond the prior 20-bar high/low with 1.5x average-volume confirmation.
+- `bollinger_rsi_reversion`: Bollinger(20, 2 standard deviations) plus RSI(14) extremes.
+
+Run on saved Binance OHLCV data:
+
+```bash
+python advanced_strategy_research.py --input data/historical/BTCUSDT_1h.csv --symbol BTCUSDT --split 0.7 --initial-equity 1000 --fee-bps 5 --slippage-bps 2
+```
+
+The script compares SMA, EMA, RSI, and all three advanced candidates using identical chronological in-sample/out-of-sample windows, next-open fills, 1x notional, fees, and adverse slippage. Output defaults to `data/research/BTCUSDT_advanced_comparison.csv`.
+
+These are original simplified OHLCV rules, not proprietary algorithms from bloXroute, Bloomberg, or TradingView. OHLCV candle data cannot reproduce true trade-side footprint delta, order-book depth, mempool/MEV signals, institutional news feeds, or Bloomberg execution analytics. TradingView documents that Volume Profile distributes volume across price levels using lower-timeframe data and that footprint tools can expose buy/sell volume and delta; those granular source data are not present in this candle CSV. The current VWAP candidate resets at UTC day boundaries. No candidate is automatically promoted into walk-forward or live paper trading based on this one test. Validate across more symbols, periods and regimes, and include funding and more realistic execution before considering further stages. No exchange orders are placed.
