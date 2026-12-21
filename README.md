@@ -321,7 +321,7 @@ Calibration is descriptive and can remain unstable with few evaluated signals or
 Fetch a one-time public USD-M Futures snapshot and combine it with a local candle file:
 
 ```bash
-python analyze_order_flow.py --symbol BTCUSDT --input data/historical/BTCUSDT_1h.csv --depth-limit 100 --trades-limit 500
+python analyze_order_flow.py --symbol BTCUSDT --interval 1m --depth-limit 100 --trades-limit 500
 ```
 
 The analyzer reports:
