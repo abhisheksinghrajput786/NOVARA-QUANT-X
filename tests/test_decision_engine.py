@@ -9,7 +9,7 @@ def candidate(timeframe, side, open_time):
 
 def test_agreeing_timeframes_produce_long_decision():
     result = align_candidate_signals([
-        candidate("5m", "LONG", 0),
+        candidate("5m", "LONG", 3_300_000),
         candidate("1h", "LONG", 0),
     ], as_of_ms=3_600_000)
     assert result["decision"] == "LONG"
@@ -19,16 +19,16 @@ def test_agreeing_timeframes_produce_long_decision():
 
 def test_conflicting_timeframes_default_to_no_trade():
     result = align_candidate_signals([
-        candidate("5m", "LONG", 0),
+        candidate("5m", "LONG", 3_300_000),
         candidate("1h", "SHORT", 0),
-    ], as_of_ms=3_600_000)
+    ], as_of_ms=3_600_000, min_agreement=0.8)
     assert result["decision"] == "NO_TRADE"
     assert result["reason"] == "conflicting_timeframe_signals"
 
 
 def test_incomplete_and_stale_candidates_are_excluded():
     result = align_candidate_signals([
-        candidate("5m", "LONG", 0),
+        candidate("5m", "LONG", 3_300_000),
         candidate("1h", "LONG", 3_600_000),
     ], as_of_ms=3_600_000)
     assert result["decision"] == "NO_TRADE"
