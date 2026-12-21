@@ -114,8 +114,14 @@ def run_regime_probability_calibration(
     net_win = target_pct * 100 - cost_pct
     net_loss = stop_pct * 100 + cost_pct
     results: dict[str, Any] = {}
+    evaluation_span = last - first + 1
+    period_cut_1 = first + evaluation_span // 3
+    period_cut_2 = first + (2 * evaluation_span) // 3
+    period_names = ("early", "middle", "late")
+    cost_multipliers = (0.5, 1.0, 1.5, 2.0)
     for side in ("LONG", "SHORT"):
         groups: dict[str, list[dict[str, Any]]] = {}
+        audit_records: list[dict[str, Any]] = []
         skipped_insufficient = skipped_unknown = skipped_unresolved = 0
         match_counts = {"regime_and_psychology": 0, "regime_only": 0, "all_prior_regimes_baseline": 0}
         for index in range(first, last + 1, horizon):
@@ -160,14 +166,77 @@ def run_regime_probability_calibration(
                 continue
             p = sum(training) / len(training)
             match_counts[match_level] += 1
-            groups.setdefault(regime, []).append({
+            period = ("early" if index < period_cut_1 else
+                      "middle" if index < period_cut_2 else "late")
+            record = {
                 "signal_index": index, "predicted_probability": p,
                 "outcome": outcome, "training_samples": len(training),
-                "training_match": match_level,
+                "training_match": match_level, "regime": regime,
+                "evaluation_period": period,
                 "predicted_net_ev_pct": p * net_win - (1 - p) * net_loss,
                 "realized_net_return_pct": net_win if outcome else -net_loss,
-            })
+            }
+            groups.setdefault(regime, []).append(record)
+            audit_records.append(record)
+
+        by_training_match = {
+            level: _summarize(
+                [r for r in audit_records if r["training_match"] == level], min_samples
+            )
+            for level in match_counts
+        }
+        by_evaluation_period = {
+            period: _summarize(
+                [r for r in audit_records if r["evaluation_period"] == period], min_samples
+            )
+            for period in period_names
+        }
+        cost_sensitivity = {}
+        for multiplier in cost_multipliers:
+            scenario_cost = cost_pct * multiplier
+            scenario_win = target_pct * 100 - scenario_cost
+            scenario_loss = stop_pct * 100 + scenario_cost
+            cost_sensitivity[f"{multiplier:.1f}x"] = {
+                "fee_bps_per_side": fee_bps * multiplier,
+                "slippage_bps_per_side": slippage_bps * multiplier,
+                "round_trip_cost_pct": scenario_cost,
+                "break_even_win_rate": scenario_loss / (scenario_win + scenario_loss),
+                "by_training_match": {
+                    level: {
+                        "signals": sum(1 for r in audit_records if r["training_match"] == level),
+                        "average_predicted_net_ev_pct": (
+                            sum(
+                                r["predicted_probability"] * scenario_win
+                                - (1 - r["predicted_probability"]) * scenario_loss
+                                for r in audit_records if r["training_match"] == level
+                            ) / sum(1 for r in audit_records if r["training_match"] == level)
+                            if any(r["training_match"] == level for r in audit_records) else None
+                        ),
+                        "average_realized_net_return_pct": (
+                            sum(scenario_win if r["outcome"] else -scenario_loss
+                                for r in audit_records if r["training_match"] == level)
+                            / sum(1 for r in audit_records if r["training_match"] == level)
+                            if any(r["training_match"] == level for r in audit_records) else None
+                        ),
+                    }
+                    for level in match_counts
+                },
+            }
         results[side] = {
+            "profitability_audit": {
+                "by_training_match": by_training_match,
+                "by_evaluation_period": by_evaluation_period,
+                "cost_sensitivity": cost_sensitivity,
+                "period_boundaries": {
+                    "early": [first, period_cut_1 - 1],
+                    "middle": [period_cut_1, period_cut_2 - 1],
+                    "late": [period_cut_2, last],
+                },
+                "interpretation": (
+                    "Chronological descriptive audit; tiers are selected using prior data. "
+                    "Period and tier summaries are not independent samples or proof of future profitability."
+                ),
+            },
             "by_regime": {
                 regime: {
                     **_summarize(records, min_samples),
