@@ -1,0 +1,765 @@
+{
+  "task_id": "btc1h-probability-h6-20261221-01",
+  "status": "completed",
+  "started_at": "2026-12-21T09:02:16.432597+00:00",
+  "completed_at": "2026-12-21T09:04:18.551613+00:00",
+  "execution": "local historical research only",
+  "order_placed": false,
+  "report": {
+    "evaluation": "hierarchical_regime_conditioned_chronological_probability_calibration",
+    "start_index": 10000,
+    "last_signal_index": 60617,
+    "lookback_candles": 20000,
+    "horizon_candles": 6,
+    "target_pct": 0.01,
+    "stop_pct": 0.005,
+    "estimated_round_trip_cost_pct": 0.14,
+    "fee_bps_per_side": 5.0,
+    "slippage_bps_per_side": 2.0,
+    "regime_method": "EMA slope and close position; volatility vs prior median",
+    "training_match_fallback_order": [
+      "same directional-volatility regime and psychology bucket",
+      "same directional-volatility regime, any psychology bucket",
+      "all prior regimes as explicitly labelled baseline"
+    ],
+    "training_examples_strictly_prior": true,
+    "test_outcome_windows_non_overlapping": true,
+    "same_candle_tie_break": "stop_first",
+    "forecast": false,
+    "order_placed": false,
+    "LONG": {
+      "profitability_audit": {
+        "by_training_match": {
+          "regime_and_psychology": {
+            "evaluated_signals": 5522,
+            "wins": 1562,
+            "losses": 3960,
+            "observed_win_rate": 0.28286852589641437,
+            "observed_win_rate_wilson_95": [
+              0.27114310913140616,
+              0.29489584500727206
+            ],
+            "mean_predicted_probability": 0.30194603873954856,
+            "brier_score": 0.20497076883179977,
+            "calibration_error": 0.019077512843134192,
+            "average_predicted_net_ev_pct": -0.18708094189067714,
+            "average_realized_net_return_pct": -0.21569721115537852,
+            "minimum_training_samples": 100
+          },
+          "regime_only": {
+            "evaluated_signals": 924,
+            "wins": 273,
+            "losses": 651,
+            "observed_win_rate": 0.29545454545454547,
+            "observed_win_rate_wilson_95": [
+              0.26693172966274603,
+              0.3256711456556274
+            ],
+            "mean_predicted_probability": 0.2999226778312912,
+            "brier_score": 0.20917381468280444,
+            "calibration_error": 0.004468132376745704,
+            "average_predicted_net_ev_pct": -0.19011598325306328,
+            "average_realized_net_return_pct": -0.19681818181818184,
+            "minimum_training_samples": 100
+          },
+          "all_prior_regimes_baseline": {
+            "evaluated_signals": 128,
+            "wins": 39,
+            "losses": 89,
+            "observed_win_rate": 0.3046875,
+            "observed_win_rate_wilson_95": [
+              0.23160440555266018,
+              0.38915262409503826
+            ],
+            "mean_predicted_probability": 0.30853051426563216,
+            "brier_score": 0.2111574504512223,
+            "calibration_error": 0.003843014265632161,
+            "average_predicted_net_ev_pct": -0.17720422860155174,
+            "average_realized_net_return_pct": -0.18296875,
+            "minimum_training_samples": 100
+          }
+        },
+        "by_evaluation_period": {
+          "early": {
+            "evaluated_signals": 2513,
+            "wins": 709,
+            "losses": 1804,
+            "observed_win_rate": 0.28213290887385595,
+            "observed_win_rate_wilson_95": [
+              0.26487995323440383,
+              0.30005095064131093
+            ],
+            "mean_predicted_probability": 0.30097075223676073,
+            "brier_score": 0.2039547350055735,
+            "calibration_error": 0.018837843362904783,
+            "average_predicted_net_ev_pct": -0.1885438716448589,
+            "average_realized_net_return_pct": -0.2168006366892161,
+            "minimum_training_samples": 100
+          },
+          "middle": {
+            "evaluated_signals": 2073,
+            "wins": 633,
+            "losses": 1440,
+            "observed_win_rate": 0.3053545586107091,
+            "observed_win_rate_wilson_95": [
+              0.2859034400408297,
+              0.32552576091508323
+            ],
+            "mean_predicted_probability": 0.2940522235107523,
+            "brier_score": 0.21357477070753986,
+            "calibration_error": 0.011302335099956817,
+            "average_predicted_net_ev_pct": -0.1989216647338716,
+            "average_realized_net_return_pct": -0.18196816208393635,
+            "minimum_training_samples": 100
+          },
+          "late": {
+            "evaluated_signals": 1988,
+            "wins": 532,
+            "losses": 1456,
+            "observed_win_rate": 0.2676056338028169,
+            "observed_win_rate_wilson_95": [
+              0.24860632781059744,
+              0.2875013626804537
+            ],
+            "mean_predicted_probability": 0.3108937255297444,
+            "brier_score": 0.1996351082334657,
+            "calibration_error": 0.04328809172692755,
+            "average_predicted_net_ev_pct": -0.17365941170538338,
+            "average_realized_net_return_pct": -0.23859154929577467,
+            "minimum_training_samples": 100
+          }
+        },
+        "cost_sensitivity": {
+          "0.5x": {
+            "fee_bps_per_side": 2.5,
+            "slippage_bps_per_side": 1.0,
+            "round_trip_cost_pct": 0.07,
+            "break_even_win_rate": 0.38000000000000006,
+            "by_training_match": {
+              "regime_and_psychology": {
+                "signals": 5522,
+                "average_predicted_net_ev_pct": -0.1170809418906772,
+                "average_realized_net_return_pct": -0.14569721115537854
+              },
+              "regime_only": {
+                "signals": 924,
+                "average_predicted_net_ev_pct": -0.12011598325306333,
+                "average_realized_net_return_pct": -0.12681818181818189
+              },
+              "all_prior_regimes_baseline": {
+                "signals": 128,
+                "average_predicted_net_ev_pct": -0.1072042286015518,
+                "average_realized_net_return_pct": -0.11296875000000006
+              }
+            }
+          },
+          "1.0x": {
+            "fee_bps_per_side": 5.0,
+            "slippage_bps_per_side": 2.0,
+            "round_trip_cost_pct": 0.14,
+            "break_even_win_rate": 0.4266666666666667,
+            "by_training_match": {
+              "regime_and_psychology": {
+                "signals": 5522,
+                "average_predicted_net_ev_pct": -0.18708094189067714,
+                "average_realized_net_return_pct": -0.21569721115537852
+              },
+              "regime_only": {
+                "signals": 924,
+                "average_predicted_net_ev_pct": -0.19011598325306328,
+                "average_realized_net_return_pct": -0.19681818181818184
+              },
+              "all_prior_regimes_baseline": {
+                "signals": 128,
+                "average_predicted_net_ev_pct": -0.17720422860155174,
+                "average_realized_net_return_pct": -0.18296875
+              }
+            }
+          },
+          "1.5x": {
+            "fee_bps_per_side": 7.5,
+            "slippage_bps_per_side": 3.0,
+            "round_trip_cost_pct": 0.21000000000000002,
+            "break_even_win_rate": 0.47333333333333333,
+            "by_training_match": {
+              "regime_and_psychology": {
+                "signals": 5522,
+                "average_predicted_net_ev_pct": -0.2570809418906771,
+                "average_realized_net_return_pct": -0.28569721115537844
+              },
+              "regime_only": {
+                "signals": 924,
+                "average_predicted_net_ev_pct": -0.26011598325306323,
+                "average_realized_net_return_pct": -0.2668181818181818
+              },
+              "all_prior_regimes_baseline": {
+                "signals": 128,
+                "average_predicted_net_ev_pct": -0.2472042286015517,
+                "average_realized_net_return_pct": -0.25296874999999996
+              }
+            }
+          },
+          "2.0x": {
+            "fee_bps_per_side": 10.0,
+            "slippage_bps_per_side": 4.0,
+            "round_trip_cost_pct": 0.28,
+            "break_even_win_rate": 0.52,
+            "by_training_match": {
+              "regime_and_psychology": {
+                "signals": 5522,
+                "average_predicted_net_ev_pct": -0.32708094189067716,
+                "average_realized_net_return_pct": -0.3556972111553785
+              },
+              "regime_only": {
+                "signals": 924,
+                "average_predicted_net_ev_pct": -0.3301159832530633,
+                "average_realized_net_return_pct": -0.33681818181818185
+              },
+              "all_prior_regimes_baseline": {
+                "signals": 128,
+                "average_predicted_net_ev_pct": -0.3172042286015518,
+                "average_realized_net_return_pct": -0.32296875
+              }
+            }
+          }
+        },
+        "period_boundaries": {
+          "early": [
+            10000,
+            26871
+          ],
+          "middle": [
+            26872,
+            43744
+          ],
+          "late": [
+            43745,
+            60617
+          ]
+        },
+        "interpretation": "Chronological descriptive audit; tiers are selected using prior data. Period and tier summaries are not independent samples or proof of future profitability."
+      },
+      "by_regime": {
+        "BEAR_HIGH_VOL": {
+          "evaluated_signals": 982,
+          "wins": 261,
+          "losses": 721,
+          "observed_win_rate": 0.26578411405295316,
+          "observed_win_rate_wilson_95": [
+            0.23910585093740652,
+            0.2942877490080613
+          ],
+          "mean_predicted_probability": 0.3035421822422097,
+          "brier_score": 0.199597775239593,
+          "calibration_error": 0.03775806818925653,
+          "average_predicted_net_ev_pct": -0.18468672663668545,
+          "average_realized_net_return_pct": -0.24132382892057028,
+          "minimum_training_samples": 100,
+          "training_match_counts": {
+            "regime_and_psychology": 782,
+            "regime_only": 200,
+            "all_prior_regimes_baseline": 0
+          }
+        },
+        "BEAR_LOW_VOL": {
+          "evaluated_signals": 367,
+          "wins": 107,
+          "losses": 260,
+          "observed_win_rate": 0.29155313351498635,
+          "observed_win_rate_wilson_95": [
+            0.24740542272754273,
+            0.3400195047886798
+          ],
+          "mean_predicted_probability": 0.28508115519781174,
+          "brier_score": 0.20799807571873027,
+          "calibration_error": 0.006471978317174609,
+          "average_predicted_net_ev_pct": -0.21237826720328246,
+          "average_realized_net_return_pct": -0.20267029972752046,
+          "minimum_training_samples": 100,
+          "training_match_counts": {
+            "regime_and_psychology": 0,
+            "regime_only": 239,
+            "all_prior_regimes_baseline": 128
+          }
+        },
+        "BULL_HIGH_VOL": {
+          "evaluated_signals": 826,
+          "wins": 253,
+          "losses": 573,
+          "observed_win_rate": 0.3062953995157385,
+          "observed_win_rate_wilson_95": [
+            0.2758164185762657,
+            0.33856782053635515
+          ],
+          "mean_predicted_probability": 0.30897266379886495,
+          "brier_score": 0.21433083866352065,
+          "calibration_error": 0.0026772642831264792,
+          "average_predicted_net_ev_pct": -0.17654100430170253,
+          "average_realized_net_return_pct": -0.18055690072639227,
+          "minimum_training_samples": 100,
+          "training_match_counts": {
+            "regime_and_psychology": 747,
+            "regime_only": 79,
+            "all_prior_regimes_baseline": 0
+          }
+        },
+        "BULL_LOW_VOL": {
+          "evaluated_signals": 595,
+          "wins": 160,
+          "losses": 435,
+          "observed_win_rate": 0.2689075630252101,
+          "observed_win_rate_wilson_95": [
+            0.23484607276298866,
+            0.3059339932845271
+          ],
+          "mean_predicted_probability": 0.3053696798555618,
+          "brier_score": 0.19851057855831813,
+          "calibration_error": 0.03646211683035172,
+          "average_predicted_net_ev_pct": -0.18194548021665735,
+          "average_realized_net_return_pct": -0.2366386554621849,
+          "minimum_training_samples": 100,
+          "training_match_counts": {
+            "regime_and_psychology": 274,
+            "regime_only": 321,
+            "all_prior_regimes_baseline": 0
+          }
+        },
+        "SIDEWAYS_HIGH_VOL": {
+          "evaluated_signals": 1602,
+          "wins": 465,
+          "losses": 1137,
+          "observed_win_rate": 0.2902621722846442,
+          "observed_win_rate_wilson_95": [
+            0.268558458956318,
+            0.31296938289308984
+          ],
+          "mean_predicted_probability": 0.2941857498790193,
+          "brier_score": 0.20830615486456577,
+          "calibration_error": 0.003923577594375116,
+          "average_predicted_net_ev_pct": -0.1987213751814711,
+          "average_realized_net_return_pct": -0.2046067415730337,
+          "minimum_training_samples": 100,
+          "training_match_counts": {
+            "regime_and_psychology": 1517,
+            "regime_only": 85,
+            "all_prior_regimes_baseline": 0
+          }
+        },
+        "SIDEWAYS_LOW_VOL": {
+          "evaluated_signals": 2202,
+          "wins": 628,
+          "losses": 1574,
+          "observed_win_rate": 0.2851952770208901,
+          "observed_win_rate_wilson_95": [
+            0.2667233642976311,
+            0.3044153793002774
+          ],
+          "mean_predicted_probability": 0.3056636367049699,
+          "brier_score": 0.204793600258179,
+          "calibration_error": 0.020468359684079784,
+          "average_predicted_net_ev_pct": -0.1815045449425452,
+          "average_realized_net_return_pct": -0.21220708446866487,
+          "minimum_training_samples": 100,
+          "training_match_counts": {
+            "regime_and_psychology": 2202,
+            "regime_only": 0,
+            "all_prior_regimes_baseline": 0
+          }
+        }
+      },
+      "overall": {
+        "evaluated_signals": 6574,
+        "wins": 1874,
+        "losses": 4700,
+        "observed_win_rate": 0.2850623668999087,
+        "observed_win_rate_wilson_95": [
+          0.27427733275871685,
+          0.2960984573788869
+        ],
+        "mean_predicted_probability": 0.3017898518500002,
+        "brier_score": 0.20568198112471345,
+        "calibration_error": 0.016727484950091465,
+        "average_predicted_net_ev_pct": -0.18731522222499974,
+        "average_realized_net_return_pct": -0.2124064496501369,
+        "minimum_training_samples": 100
+      },
+      "training_match_counts": {
+        "regime_and_psychology": 5522,
+        "regime_only": 924,
+        "all_prior_regimes_baseline": 128
+      },
+      "skipped_insufficient_training_samples": 0,
+      "skipped_unknown_regime": 0,
+      "skipped_unresolved_test_outcomes": 1863,
+      "test_signal_stride_candles": 6,
+      "test_outcome_windows_non_overlapping": true
+    },
+    "SHORT": {
+      "profitability_audit": {
+        "by_training_match": {
+          "regime_and_psychology": {
+            "evaluated_signals": 5486,
+            "wins": 1631,
+            "losses": 3855,
+            "observed_win_rate": 0.2973022238425082,
+            "observed_win_rate_wilson_95": [
+              0.28535230757941127,
+              0.30953582179758204
+            ],
+            "mean_predicted_probability": 0.28931106734771583,
+            "brier_score": 0.20968407145761633,
+            "calibration_error": 0.007991156494792373,
+            "average_predicted_net_ev_pct": -0.20603339897842626,
+            "average_realized_net_return_pct": -0.19404666423623768,
+            "minimum_training_samples": 100
+          },
+          "regime_only": {
+            "evaluated_signals": 961,
+            "wins": 296,
+            "losses": 665,
+            "observed_win_rate": 0.30801248699271594,
+            "observed_win_rate_wilson_95": [
+              0.279635474654843,
+              0.33791832899541413
+            ],
+            "mean_predicted_probability": 0.2894217904789986,
+            "brier_score": 0.21296565381435542,
+            "calibration_error": 0.018590696513717364,
+            "average_predicted_net_ev_pct": -0.2058673142815021,
+            "average_realized_net_return_pct": -0.17798126951092613,
+            "minimum_training_samples": 100
+          },
+          "all_prior_regimes_baseline": {
+            "evaluated_signals": 127,
+            "wins": 43,
+            "losses": 84,
+            "observed_win_rate": 0.33858267716535434,
+            "observed_win_rate_wilson_95": [
+              0.2620962341325621,
+              0.4245477689979408
+            ],
+            "mean_predicted_probability": 0.2813758084286909,
+            "brier_score": 0.22561808691286628,
+            "calibration_error": 0.05720686873666342,
+            "average_predicted_net_ev_pct": -0.21793628735696363,
+            "average_realized_net_return_pct": -0.1321259842519685,
+            "minimum_training_samples": 100
+          }
+        },
+        "by_evaluation_period": {
+          "early": {
+            "evaluated_signals": 2504,
+            "wins": 758,
+            "losses": 1746,
+            "observed_win_rate": 0.3027156549520767,
+            "observed_win_rate_wilson_95": [
+              0.28503371916990305,
+              0.32100200493643605
+            ],
+            "mean_predicted_probability": 0.2895944030246886,
+            "brier_score": 0.21126197343619982,
+            "calibration_error": 0.013121251927388111,
+            "average_predicted_net_ev_pct": -0.20560839546296716,
+            "average_realized_net_return_pct": -0.185926517571885,
+            "minimum_training_samples": 100
+          },
+          "middle": {
+            "evaluated_signals": 2091,
+            "wins": 610,
+            "losses": 1481,
+            "observed_win_rate": 0.2917264466762315,
+            "observed_win_rate_wilson_95": [
+              0.2726389908048191,
+              0.3115777824347423
+            ],
+            "mean_predicted_probability": 0.29416849449523547,
+            "brier_score": 0.20714881653194137,
+            "calibration_error": 0.0024420478190039785,
+            "average_predicted_net_ev_pct": -0.19874725825714676,
+            "average_realized_net_return_pct": -0.2024103299856528,
+            "minimum_training_samples": 100
+          },
+          "late": {
+            "evaluated_signals": 1979,
+            "wins": 602,
+            "losses": 1377,
+            "observed_win_rate": 0.3041940373926225,
+            "observed_win_rate_wilson_95": [
+              0.28431954208052274,
+              0.3248272500787703
+            ],
+            "mean_predicted_probability": 0.2833647683814921,
+            "brier_score": 0.21298238985218748,
+            "calibration_error": 0.020829269011130414,
+            "average_predicted_net_ev_pct": -0.21495284742776188,
+            "average_realized_net_return_pct": -0.1837089439110662,
+            "minimum_training_samples": 100
+          }
+        },
+        "cost_sensitivity": {
+          "0.5x": {
+            "fee_bps_per_side": 2.5,
+            "slippage_bps_per_side": 1.0,
+            "round_trip_cost_pct": 0.07,
+            "break_even_win_rate": 0.38000000000000006,
+            "by_training_match": {
+              "regime_and_psychology": {
+                "signals": 5486,
+                "average_predicted_net_ev_pct": -0.1360333989784263,
+                "average_realized_net_return_pct": -0.12404666423623775
+              },
+              "regime_only": {
+                "signals": 961,
+                "average_predicted_net_ev_pct": -0.13586731428150214,
+                "average_realized_net_return_pct": -0.10798126951092617
+              },
+              "all_prior_regimes_baseline": {
+                "signals": 127,
+                "average_predicted_net_ev_pct": -0.14793628735696368,
+                "average_realized_net_return_pct": -0.062125984251968566
+              }
+            }
+          },
+          "1.0x": {
+            "fee_bps_per_side": 5.0,
+            "slippage_bps_per_side": 2.0,
+            "round_trip_cost_pct": 0.14,
+            "break_even_win_rate": 0.4266666666666667,
+            "by_training_match": {
+              "regime_and_psychology": {
+                "signals": 5486,
+                "average_predicted_net_ev_pct": -0.20603339897842626,
+                "average_realized_net_return_pct": -0.19404666423623768
+              },
+              "regime_only": {
+                "signals": 961,
+                "average_predicted_net_ev_pct": -0.2058673142815021,
+                "average_realized_net_return_pct": -0.17798126951092613
+              },
+              "all_prior_regimes_baseline": {
+                "signals": 127,
+                "average_predicted_net_ev_pct": -0.21793628735696363,
+                "average_realized_net_return_pct": -0.1321259842519685
+              }
+            }
+          },
+          "1.5x": {
+            "fee_bps_per_side": 7.5,
+            "slippage_bps_per_side": 3.0,
+            "round_trip_cost_pct": 0.21000000000000002,
+            "break_even_win_rate": 0.47333333333333333,
+            "by_training_match": {
+              "regime_and_psychology": {
+                "signals": 5486,
+                "average_predicted_net_ev_pct": -0.2760333989784262,
+                "average_realized_net_return_pct": -0.2640466642362376
+              },
+              "regime_only": {
+                "signals": 961,
+                "average_predicted_net_ev_pct": -0.275867314281502,
+                "average_realized_net_return_pct": -0.24798126951092608
+              },
+              "all_prior_regimes_baseline": {
+                "signals": 127,
+                "average_predicted_net_ev_pct": -0.2879362873569636,
+                "average_realized_net_return_pct": -0.20212598425196845
+              }
+            }
+          },
+          "2.0x": {
+            "fee_bps_per_side": 10.0,
+            "slippage_bps_per_side": 4.0,
+            "round_trip_cost_pct": 0.28,
+            "break_even_win_rate": 0.52,
+            "by_training_match": {
+              "regime_and_psychology": {
+                "signals": 5486,
+                "average_predicted_net_ev_pct": -0.3460333989784263,
+                "average_realized_net_return_pct": -0.33404666423623774
+              },
+              "regime_only": {
+                "signals": 961,
+                "average_predicted_net_ev_pct": -0.3458673142815021,
+                "average_realized_net_return_pct": -0.31798126951092615
+              },
+              "all_prior_regimes_baseline": {
+                "signals": 127,
+                "average_predicted_net_ev_pct": -0.35793628735696364,
+                "average_realized_net_return_pct": -0.27212598425196854
+              }
+            }
+          }
+        },
+        "period_boundaries": {
+          "early": [
+            10000,
+            26871
+          ],
+          "middle": [
+            26872,
+            43744
+          ],
+          "late": [
+            43745,
+            60617
+          ]
+        },
+        "interpretation": "Chronological descriptive audit; tiers are selected using prior data. Period and tier summaries are not independent samples or proof of future profitability."
+      },
+      "by_regime": {
+        "BEAR_HIGH_VOL": {
+          "evaluated_signals": 1004,
+          "wins": 343,
+          "losses": 661,
+          "observed_win_rate": 0.34163346613545814,
+          "observed_win_rate_wilson_95": [
+            0.31295069372206713,
+            0.3715235331802556
+          ],
+          "mean_predicted_probability": 0.29442976467073884,
+          "brier_score": 0.22810542135487713,
+          "calibration_error": 0.047203701464719305,
+          "average_predicted_net_ev_pct": -0.19835535299389176,
+          "average_realized_net_return_pct": -0.12754980079681275,
+          "minimum_training_samples": 100,
+          "training_match_counts": {
+            "regime_and_psychology": 820,
+            "regime_only": 184,
+            "all_prior_regimes_baseline": 0
+          }
+        },
+        "BEAR_LOW_VOL": {
+          "evaluated_signals": 376,
+          "wins": 130,
+          "losses": 246,
+          "observed_win_rate": 0.34574468085106386,
+          "observed_win_rate_wilson_95": [
+            0.2994486952185915,
+            0.39516084728544176
+          ],
+          "mean_predicted_probability": 0.3008425508324207,
+          "brier_score": 0.22763095951302617,
+          "calibration_error": 0.04490213001864318,
+          "average_predicted_net_ev_pct": -0.18873617375136903,
+          "average_realized_net_return_pct": -0.12138297872340427,
+          "minimum_training_samples": 100,
+          "training_match_counts": {
+            "regime_and_psychology": 0,
+            "regime_only": 249,
+            "all_prior_regimes_baseline": 127
+          }
+        },
+        "BULL_HIGH_VOL": {
+          "evaluated_signals": 812,
+          "wins": 214,
+          "losses": 598,
+          "observed_win_rate": 0.26354679802955666,
+          "observed_win_rate_wilson_95": [
+            0.23440855755647583,
+            0.2949118399324484
+          ],
+          "mean_predicted_probability": 0.2811506788248263,
+          "brier_score": 0.1973806384415461,
+          "calibration_error": 0.017603880795269644,
+          "average_predicted_net_ev_pct": -0.21827398176276055,
+          "average_realized_net_return_pct": -0.24467980295566502,
+          "minimum_training_samples": 100,
+          "training_match_counts": {
+            "regime_and_psychology": 670,
+            "regime_only": 142,
+            "all_prior_regimes_baseline": 0
+          }
+        },
+        "BULL_LOW_VOL": {
+          "evaluated_signals": 584,
+          "wins": 171,
+          "losses": 413,
+          "observed_win_rate": 0.2928082191780822,
+          "observed_win_rate_wilson_95": [
+            0.25735102295253076,
+            0.3309734508512966
+          ],
+          "mean_predicted_probability": 0.2988279575368074,
+          "brier_score": 0.20904550422307455,
+          "calibration_error": 0.006019738358725213,
+          "average_predicted_net_ev_pct": -0.1917580636947889,
+          "average_realized_net_return_pct": -0.20078767123287672,
+          "minimum_training_samples": 100,
+          "training_match_counts": {
+            "regime_and_psychology": 268,
+            "regime_only": 316,
+            "all_prior_regimes_baseline": 0
+          }
+        },
+        "SIDEWAYS_HIGH_VOL": {
+          "evaluated_signals": 1585,
+          "wins": 474,
+          "losses": 1111,
+          "observed_win_rate": 0.29905362776025235,
+          "observed_win_rate_wilson_95": [
+            0.2770212808284941,
+            0.3220576959555982
+          ],
+          "mean_predicted_probability": 0.29389323760265873,
+          "brier_score": 0.20906759165802113,
+          "calibration_error": 0.0051603901575936195,
+          "average_predicted_net_ev_pct": -0.19916014359601192,
+          "average_realized_net_return_pct": -0.19141955835962146,
+          "minimum_training_samples": 100,
+          "training_match_counts": {
+            "regime_and_psychology": 1515,
+            "regime_only": 70,
+            "all_prior_regimes_baseline": 0
+          }
+        },
+        "SIDEWAYS_LOW_VOL": {
+          "evaluated_signals": 2213,
+          "wins": 638,
+          "losses": 1575,
+          "observed_win_rate": 0.28829643018526885,
+          "observed_win_rate_wilson_95": [
+            0.269803362562585,
+            0.30752322676161387
+          ],
+          "mean_predicted_probability": 0.28182315451443735,
+          "brier_score": 0.20574127288479163,
+          "calibration_error": 0.006473275670831502,
+          "average_predicted_net_ev_pct": -0.21726526822834394,
+          "average_realized_net_return_pct": -0.2075553547220967,
+          "minimum_training_samples": 100,
+          "training_match_counts": {
+            "regime_and_psychology": 2213,
+            "regime_only": 0,
+            "all_prior_regimes_baseline": 0
+          }
+        }
+      },
+      "overall": {
+        "evaluated_signals": 6574,
+        "wins": 1970,
+        "losses": 4604,
+        "observed_win_rate": 0.29966534834195313,
+        "observed_win_rate_wilson_95": [
+          0.28871076588834854,
+          0.31085393022716745
+        ],
+        "mean_predicted_probability": 0.28917395555070435,
+        "brier_score": 0.21047160121235362,
+        "calibration_error": 0.010491392791248777,
+        "average_predicted_net_ev_pct": -0.20623906667394348,
+        "average_realized_net_return_pct": -0.1905019774870703,
+        "minimum_training_samples": 100
+      },
+      "training_match_counts": {
+        "regime_and_psychology": 5486,
+        "regime_only": 961,
+        "all_prior_regimes_baseline": 127
+      },
+      "skipped_insufficient_training_samples": 0,
+      "skipped_unknown_regime": 0,
+      "skipped_unresolved_test_outcomes": 1863,
+      "test_signal_stride_candles": 6,
+      "test_outcome_windows_non_overlapping": true
+    }
+  }
+}
