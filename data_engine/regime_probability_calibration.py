@@ -1,7 +1,12 @@
-"""Regime-conditioned, leakage-aware probability calibration.
+"""Hierarchical regime-conditioned, leakage-aware probability calibration.
 
-Uses only past regime/psychology-matched outcomes to estimate each signal.
-Future test outcomes are spaced by one full horizon. Research only.
+Training fallback order:
+1. Same directional/volatility regime AND psychology bucket.
+2. Same regime, ignoring psychology bucket.
+3. All prior market regimes as an explicitly labelled baseline.
+
+Every training outcome is strictly prior and uses non-overlapping horizon windows.
+Research only; this module does not forecast or place orders.
 """
 from __future__ import annotations
 
@@ -84,7 +89,7 @@ def run_regime_probability_calibration(
     trend_threshold_pct: float = 0.5, volatility_period: int = 20,
     volatility_history: int = 100,
 ) -> dict[str, Any]:
-    """Calibrate LONG/SHORT separately within matching past regime and psychology."""
+    """Calibrate each side using the most specific prior-data tier with enough samples."""
     if lookback < 1 or horizon < 1 or min_samples < 1:
         raise ValueError("lookback, horizon, and min_samples must be positive")
     if not 0 < target_pct < 1 or not 0 < stop_pct < 1:
@@ -112,46 +117,71 @@ def run_regime_probability_calibration(
     for side in ("LONG", "SHORT"):
         groups: dict[str, list[dict[str, Any]]] = {}
         skipped_insufficient = skipped_unknown = skipped_unresolved = 0
+        match_counts = {"regime_and_psychology": 0, "regime_only": 0, "all_prior_regimes_baseline": 0}
         for index in range(first, last + 1, horizon):
             regime = regimes[index]
             if "UNKNOWN" in regime:
                 skipped_unknown += 1
                 continue
             psych_bucket = _bucket(float(psychology[index]["psychology_score_proxy"]))
-            successes = total = 0
             begin = max(0, index - lookback)
+            exact: list[bool] = []
+            same_regime: list[bool] = []
+            all_prior: list[bool] = []
             # Each historical label's complete outcome ends before this signal.
             for entry_i in range(begin, index - horizon, horizon):
-                if regimes[entry_i] != regime:
-                    continue
-                if _bucket(float(psychology[entry_i]["psychology_score_proxy"])) != psych_bucket:
+                if "UNKNOWN" in regimes[entry_i]:
                     continue
                 outcome = _outcome(candles, entry_i, side, target_pct, stop_pct, horizon)
-                if outcome is not None:
-                    total += 1
-                    successes += int(outcome)
-            if total < min_samples:
+                if outcome is None:
+                    continue
+                all_prior.append(outcome)
+                if regimes[entry_i] == regime:
+                    same_regime.append(outcome)
+                    if _bucket(float(psychology[entry_i]["psychology_score_proxy"])) == psych_bucket:
+                        exact.append(outcome)
+
+            if len(exact) >= min_samples:
+                training = exact
+                match_level = "regime_and_psychology"
+            elif len(same_regime) >= min_samples:
+                training = same_regime
+                match_level = "regime_only"
+            elif len(all_prior) >= min_samples:
+                training = all_prior
+                match_level = "all_prior_regimes_baseline"
+            else:
                 skipped_insufficient += 1
                 continue
+
             outcome = _outcome(candles, index, side, target_pct, stop_pct, horizon)
             if outcome is None:
                 skipped_unresolved += 1
                 continue
-            p = successes / total
+            p = sum(training) / len(training)
+            match_counts[match_level] += 1
             groups.setdefault(regime, []).append({
                 "signal_index": index, "predicted_probability": p,
-                "outcome": outcome, "training_samples": total,
+                "outcome": outcome, "training_samples": len(training),
+                "training_match": match_level,
                 "predicted_net_ev_pct": p * net_win - (1 - p) * net_loss,
                 "realized_net_return_pct": net_win if outcome else -net_loss,
             })
         results[side] = {
             "by_regime": {
-                regime: _summarize(records, min_samples)
+                regime: {
+                    **_summarize(records, min_samples),
+                    "training_match_counts": {
+                        level: sum(1 for r in records if r["training_match"] == level)
+                        for level in match_counts
+                    },
+                }
                 for regime, records in sorted(groups.items())
             },
             "overall": _summarize(
                 [r for rows in groups.values() for r in rows], min_samples
             ),
+            "training_match_counts": match_counts,
             "skipped_insufficient_training_samples": skipped_insufficient,
             "skipped_unknown_regime": skipped_unknown,
             "skipped_unresolved_test_outcomes": skipped_unresolved,
@@ -159,7 +189,7 @@ def run_regime_probability_calibration(
             "test_outcome_windows_non_overlapping": True,
         }
     return {
-        "evaluation": "regime_conditioned_chronological_probability_calibration",
+        "evaluation": "hierarchical_regime_conditioned_chronological_probability_calibration",
         "start_index": first,
         "last_signal_index": last,
         "lookback_candles": lookback,
@@ -170,7 +200,11 @@ def run_regime_probability_calibration(
         "fee_bps_per_side": fee_bps,
         "slippage_bps_per_side": slippage_bps,
         "regime_method": "EMA slope and close position; volatility vs prior median",
-        "training_match": "same directional-volatility regime and psychology bucket",
+        "training_match_fallback_order": [
+            "same directional-volatility regime and psychology bucket",
+            "same directional-volatility regime, any psychology bucket",
+            "all prior regimes as explicitly labelled baseline",
+        ],
         "training_examples_strictly_prior": True,
         "test_outcome_windows_non_overlapping": True,
         "same_candle_tie_break": "stop_first",
