@@ -301,3 +301,16 @@ python analyze_market_decision.py --input data/historical/BTCUSDT_1h.csv --side 
 ```
 
 These diagnostics remain research-only. Non-overlapping labels do not remove regime dependence, selection bias or all statistical uncertainty. No orders are placed.
+
+
+## Probability walk-forward calibration (research only)
+
+Run chronological probability calibration for LONG and SHORT on historical OHLCV data:
+
+```bash
+python calibrate_probabilities.py --input data/historical/BTCUSDT_1h.csv --lookback 8000 --min-samples 100 --fee-bps 5 --slippage-bps 2
+```
+
+At each test point, the probability estimate uses only strictly prior candles and non-overlapping historical outcome windows. Test signals are spaced one full outcome horizon apart, so their future evaluation windows do not overlap. The report includes evaluated signal count, skipped points, observed win rate, mean predicted probability, Brier score, probability-bin calibration error, and approximate fee/slippage-adjusted predicted versus realized returns. Use `--include-records` to include individual signal records, or `--start-index` to choose the first test point.
+
+Calibration is descriptive and can remain unstable with few evaluated signals or changing market regimes. The reported Wilson intervals are not a guarantee of statistical independence; markets remain serially dependent. The fixed target/stop outcome labels, OHLCV-only data, simplified costs, excluded Futures funding, and absence of realistic execution all limit interpretation. This tool does not forecast, approve trades, connect to execution, or place orders. Require multiple symbols and untouched periods before considering any probability threshold.
