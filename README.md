@@ -224,3 +224,14 @@ python analyze_live_paper.py --state-file data/live_paper/BTCUSDT_1m_state.json 
 ```
 
 The report separates closed-trade realized net PnL from open-position unrealized PnL, estimates the open position's net result if closed at the latest recorded mark (including configured adverse slippage and exit fee), and reports win rate, profit factor, fees, and equity-curve drawdown. Funding, liquidation, and market impact are not included. It is a diagnostic report, not a profitability guarantee or a trading recommendation.
+
+
+## Compact same-market strategy comparison
+
+For one downloaded market, generate one compact row per fixed baseline (SMA 20/50, EMA 12/26, RSI 14). All three use the same historical candles, chronological split, initial equity, fees, and adverse slippage. The console table and CSV show in-sample return alongside out-of-sample return, out-of-sample drawdown, trade count, win rate, and profit factor:
+
+```bash
+python compare_strategies.py --input data/historical/BTCUSDT_1h.csv --symbol BTCUSDT --split 0.7 --initial-equity 1000 --fee-bps 5 --slippage-bps 2
+```
+
+The default output is `data/research/BTCUSDT_strategy_comparison.csv`; override it with `--output`. The table is sorted by out-of-sample return for readability only. It does not select or activate a live strategy. Use several symbols, longer date ranges, different market regimes, and funding-aware validation before drawing conclusions. No exchange orders or network calls are made by this comparison script.
