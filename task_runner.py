@@ -7,6 +7,8 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
+import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -125,20 +127,33 @@ def run_once() -> int:
                       "started_at": started,
                       "completed_at": datetime.now(timezone.utc).isoformat(),
                       "order_placed": False, "error": str(exc)[:12000]}
-        out = ROOT / result_path
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
-        git("add", "--", result_path)
-        commit = git("commit", "-m", f"Record NOVARA task result {task_id}", check=False)
-        if commit.returncode:
-            print(commit.stdout)
-            return commit.returncode
-        push = git("push", "origin", f"HEAD:{BRANCH}", check=False)
-        if push.returncode:
-            print(push.stdout)
-            print("Result is committed locally; retry after checking branch synchronization.")
-            return push.returncode
-        print(f"Published {result['status']} result: {result_path}")
+        with tempfile.TemporaryDirectory(prefix="novara-task-result-") as temp:
+            work = Path(temp) / "repo"
+            add_worktree = git("worktree", "add", "--detach", str(work), f"origin/{BRANCH}", check=False)
+            if add_worktree.returncode:
+                print(add_worktree.stdout)
+                return add_worktree.returncode
+            try:
+                out = work / result_path
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+                def work_git(*args: str, check: bool = True):
+                    return subprocess.run(["git", *args], cwd=work, text=True,
+                                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                           check=check)
+                work_git("add", "--", result_path)
+                commit = work_git("commit", "-m", f"Record NOVARA task result {task_id}", check=False)
+                if commit.returncode:
+                    print(commit.stdout)
+                    return commit.returncode
+                push = work_git("push", "origin", f"HEAD:{BRANCH}", check=False)
+                if push.returncode:
+                    print(push.stdout)
+                    print("Result remains in the temporary worktree until cleanup; retry after checking branch synchronization.")
+                    return push.returncode
+                print(f"Published {result['status']} result: {result_path}")
+            finally:
+                git("worktree", "remove", "--force", str(work), check=False)
     return 0
 
 
