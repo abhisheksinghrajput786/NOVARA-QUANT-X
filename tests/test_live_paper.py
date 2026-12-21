@@ -89,3 +89,62 @@ def test_fetch_latest_klines_surfaces_http_451_without_bypass(monkeypatch):
     monkeypatch.setattr("urllib.request.urlopen", denied)
     with pytest.raises(RuntimeError, match="HTTP 451"):
         fetch_latest_klines("BTCUSDT", "1m", 100)
+
+
+def test_fetch_with_retries_recovers_after_temporary_failure(monkeypatch):
+    from data_engine.live_paper import TransientMarketDataError, fetch_with_retries
+
+    calls = {"count": 0}
+    delays = []
+
+    def flaky(*args):
+        calls["count"] += 1
+        if calls["count"] < 3:
+            raise TransientMarketDataError("temporary DNS failure")
+        return [{"open_time": 1}]
+
+    monkeypatch.setattr("data_engine.live_paper.fetch_latest_klines", flaky)
+    rows = fetch_with_retries(
+        "BTCUSDT", "1m", 100, attempts=4, base_delay=2, max_delay=10,
+        sleep=delays.append,
+    )
+    assert rows == [{"open_time": 1}]
+    assert calls["count"] == 3
+    assert delays == [2, 4]
+
+
+def test_fetch_with_retries_stops_after_configured_attempts(monkeypatch):
+    import pytest
+    from data_engine.live_paper import TransientMarketDataError, fetch_with_retries
+
+    calls = {"count": 0}
+
+    def unavailable(*args):
+        calls["count"] += 1
+        raise TransientMarketDataError("temporary DNS failure")
+
+    monkeypatch.setattr("data_engine.live_paper.fetch_latest_klines", unavailable)
+    with pytest.raises(TransientMarketDataError):
+        fetch_with_retries(
+            "BTCUSDT", "1m", 100, attempts=3, base_delay=1, max_delay=2,
+            sleep=lambda delay: None,
+        )
+    assert calls["count"] == 3
+
+
+def test_fetch_with_retries_does_not_retry_http_451(monkeypatch):
+    import pytest
+    from data_engine.live_paper import fetch_with_retries
+
+    calls = {"count": 0}
+
+    def restricted(*args):
+        calls["count"] += 1
+        raise RuntimeError("Binance returned HTTP 451")
+
+    monkeypatch.setattr("data_engine.live_paper.fetch_latest_klines", restricted)
+    with pytest.raises(RuntimeError, match="451"):
+        fetch_with_retries(
+            "BTCUSDT", "1m", 100, attempts=5, sleep=lambda delay: None,
+        )
+    assert calls["count"] == 1
