@@ -95,3 +95,37 @@ jobs:
                   raise SystemExit("Cross-market research reports were not created")
               print("Cross-market report and robustness summary verified")
           PY
+
+
+      - name: Smoke-test market regime research on archived BTC and ETH candles
+        run: |
+          python - <<'PY'
+          from datetime import datetime, timezone
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          import subprocess
+          import sys
+
+          from data_engine.binance_archive import download_archive_history
+
+          start = datetime(2026, 10, 1, tzinfo=timezone.utc)
+          end = datetime(2026, 11, 1, tzinfo=timezone.utc)
+          with TemporaryDirectory() as temp_dir:
+              root = Path(temp_dir)
+              inputs = []
+              for symbol in ("BTCUSDT", "ETHUSDT"):
+                  path = download_archive_history(
+                      symbol, "1h", start, end, directory=str(root / "historical")
+                  )
+                  inputs.append(str(path))
+              subprocess.run([
+                  sys.executable, "regime_research.py",
+                  "--inputs", ",".join(inputs),
+                  "--symbols", "BTCUSDT,ETHUSDT",
+                  "--output-dir", str(root / "regimes"),
+              ], check=True)
+              report = root / "regimes" / "STRATEGY_BY_MARKET_REGIME.csv"
+              if not report.is_file() or report.stat().st_size <= 1:
+                  raise SystemExit("Regime research report missing or empty")
+              print("BTC + ETH regime-conditioned report verified")
+          PY
