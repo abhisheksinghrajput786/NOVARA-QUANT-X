@@ -208,3 +208,19 @@ python run_live_paper.py --symbol BTCUSDT --interval 1m --strategy ema
 If Binance returns HTTP 451, the program stops and reports the restriction. It does not use proxies, VPNs, or geographic restriction workarounds. Availability depends on local network and applicable rules; no guarantee is made that the endpoint is accessible from India or any particular connection.
 
 This is still **paper trading only**: no API credentials, no account balances, no orders, and no real positions. Default position cap is 1x virtual equity. Fees and fixed slippage are modeled; funding is excluded. The stop-distance value is only a sizing assumption—there are no stop orders or liquidation simulation. The process must remain running on your device; Android battery optimization or app suspension can interrupt it. Do not treat this as a continuously monitored or production-grade trading service.
+
+## Live paper performance analyzer
+
+After stopping the local paper runner with Ctrl+C, inspect its saved account without changing state or contacting Binance:
+
+```bash
+python analyze_live_paper.py --state-file data/live_paper/BTCUSDT_1m_state.json
+```
+
+For machine-readable output:
+
+```bash
+python analyze_live_paper.py --state-file data/live_paper/BTCUSDT_1m_state.json --json
+```
+
+The report separates closed-trade realized net PnL from open-position unrealized PnL, estimates the open position's net result if closed at the latest recorded mark (including configured adverse slippage and exit fee), and reports win rate, profit factor, fees, and equity-curve drawdown. Funding, liquidation, and market impact are not included. It is a diagnostic report, not a profitability guarantee or a trading recommendation.
