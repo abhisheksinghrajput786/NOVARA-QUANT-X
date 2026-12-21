@@ -36,6 +36,22 @@ python download_archive_history.py --symbol BTCUSDT --interval 1d --days 365
 
 The archive contains historical USD-M Futures klines sourced from Binance's Futures kline data. Archive availability can lag; it is not a real-time feed and does not provide a live Top-10 universe ranking. See the official [Binance Public Data documentation](https://github.com/binance/binance-public-data).
 
+## Batch historical research universe
+
+Download several symbols and intervals over a range of **completed UTC calendar months** (the current, potentially incomplete month is excluded):
+
+```bash
+python download_research_universe.py
+```
+
+By default this downloads BTCUSDT and ETHUSDT at 1-hour resolution for the last 6 completed months. To expand the research set:
+
+```bash
+python download_research_universe.py --symbols BTCUSDT,ETHUSDT,BNBUSDT,SOLUSDT,XRPUSDT --intervals 1h,4h --months 12
+```
+
+You can include a larger, explicitly selected symbol list (for example, a manually maintained candidate Top-10 list). The script does **not** claim these symbols are today's live Top 10 or historical point-in-time constituents. It processes requests sequentially, continues after individual symbol/interval errors, prints a per-market candle count, and exits non-zero if any pair fails or no candles are returned. Data is merged into `data/historical/` and remains excluded from Git.
+
 ## Historical candles: REST route
 
 When the USD-M Futures API is reachable, use:
