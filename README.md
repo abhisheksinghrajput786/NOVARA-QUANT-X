@@ -366,3 +366,14 @@ python build_um_subsecond_candles.py --input data/trades/samples/2026-12-20_0000
 ```
 
 The builder omits empty buckets and reports gaps. Do not forward-fill missing bars or run indicators/trades across a gap. Compare coverage, continuous-segment lengths, OHLC validity, and volume/trade-count reconciliation before considering any interval for research.
+
+
+## Observed short-interval bars and continuity segments (research only)
+
+Build 1-second, 2-second, or 5-second observed bars from the downloaded USD-M aggregate-trade sample:
+
+```bash
+python build_um_subsecond_candles.py --input data/trades/samples/2026-12-20_0000_utc/BTCUSDT_um_aggTrades.csv --out-dir data/trades/samples/2026-12-20_0000_utc/subsecond --intervals 1s,2s,5s
+```
+
+Each output row includes `continuous_segment_id` and `segment_index`. A new segment begins after every missing bucket; the audit reports segment count, longest and median segment lengths, and counts of segments with at least 10 or 100 bars. Downstream indicators, feature windows, signals, and simulated trades must reset at each segment boundary and must never bridge a gap. Empty buckets remain absent—no forward-filling or synthetic candles. These bars are derived from compressed Binance aggTrades with millisecond source timestamps, not raw individual fills or proof of executable short-interval prices. A gap-free 5-second sample is only a continuity observation for that sample, not proof of a profitable strategy or reliable execution.
