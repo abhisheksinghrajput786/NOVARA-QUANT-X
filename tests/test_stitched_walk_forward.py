@@ -25,6 +25,15 @@ class StitchedWalkForwardTests(unittest.TestCase):
         self.assertAlmostEqual(result["summary"]["final_equity"],
                                result["equity_curve"][-1]["equity"])
         self.assertTrue(all(row["start_equity"] > 0 for row in result["folds"]))
+        expected = {"sma", "ema", "rsi", "vwap_ema_volume",
+                    "volume_breakout_20", "bollinger_rsi_reversion"}
+        for row in result["folds"]:
+            for name in expected:
+                self.assertIn(f"train_score_{name}", row)
+                self.assertIn(f"train_return_pct_{name}", row)
+                self.assertIn(f"train_max_drawdown_pct_{name}", row)
+                self.assertIn(f"train_trades_{name}", row)
+            self.assertIn(row["selected_strategy"], expected | {"flat"})
 
     def test_rejects_invalid_windows_and_costs(self):
         with self.assertRaises(ValueError):
