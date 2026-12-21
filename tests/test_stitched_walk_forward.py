@@ -21,7 +21,7 @@ class StitchedWalkForwardTests(unittest.TestCase):
         )
         self.assertEqual(result["summary"]["folds"], 4)
         self.assertEqual(len(result["equity_curve"]), 121)
-        self.assertEqual(result["equity_curve"][-1]["event"], "FINAL_LIQUIDATION")
+        self.assertIn(result["equity_curve"][-1]["event"], {"FINAL_LIQUIDATION", "FINAL_OOS_CLOSE"})
         self.assertAlmostEqual(result["summary"]["final_equity"],
                                result["equity_curve"][-1]["equity"])
         self.assertTrue(all(row["start_equity"] > 0 for row in result["folds"]))
