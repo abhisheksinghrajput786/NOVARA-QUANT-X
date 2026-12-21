@@ -194,7 +194,7 @@ When your network is permitted to reach Binance USD-M Futures public market data
 python run_live_paper.py --symbol BTCUSDT --interval 1m --strategy ema
 ```
 
-The runner polls public klines (default every 15 seconds), waits for completed candles, calculates the chosen fixed strategy from past closes, and applies the signal at the next candle's recorded open. It stores a restartable virtual account state plus status, trade, and equity reports under `data/live_paper/`. Stop it with Ctrl+C. To perform one fetch/process cycle use `--once`.
+The runner polls public klines (default every 15 seconds), waits for completed candles, calculates the chosen fixed strategy from past closes, and applies a new signal at the latest traded price observed by that poll (the current forming candle's reported close), with configured adverse slippage. It does **not** backdate fills to the next candle open. If the process was offline across multiple signal candles, it processes only the newest signal and records older missed signals as skipped rather than inventing historical fills. It stores a restartable virtual account state plus status, trade, and equity reports under `data/live_paper/`. Stop it with Ctrl+C. To perform one fetch/process cycle use `--once`.
 
 **Run this on a device you control, not GitHub Actions.** Actions runners are temporary and not suitable for a persistent process; their earlier Binance REST access returned HTTP 451. Android users can run it locally with Termux and Python if their own network is permitted to access the endpoint. Example setup after installing Termux:
 
