@@ -1,0 +1,29 @@
+{
+  "task_id": "btc1h-edge-grid-20261221-01",
+  "operation": "edge_discovery",
+  "created_at": "2026-12-21T00:00:00Z",
+  "parameters": {
+    "train_lookback": 20000,
+    "test_size": 5000,
+    "targets": [
+      0.005,
+      0.01,
+      0.015,
+      0.02
+    ],
+    "stops": [
+      0.005,
+      0.0075,
+      0.01
+    ],
+    "horizons": [
+      24,
+      48,
+      72,
+      120
+    ],
+    "min_train_trades": 40,
+    "fee_bps": 5,
+    "slippage_bps": 2
+  }
+}
