@@ -10,6 +10,7 @@ from typing import Any
 
 TIMEFRAME_MS = {
     "1m": 60_000,
+    "2m": 120_000,
     "3m": 180_000,
     "5m": 300_000,
     "15m": 900_000,
