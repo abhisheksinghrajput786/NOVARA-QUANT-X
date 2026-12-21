@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build explicitly-limited sub-second research bars from UM aggTrades CSV.
+"""Build explicitly-limited short-interval research bars from UM aggTrades CSV.
 
 Binance USD-M aggTrades are compressed (same-price/same-taking-side fills may
 be combined over a 100ms window) and their REST timestamps have millisecond
