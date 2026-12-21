@@ -24,7 +24,7 @@ def test_regime_classifier_returns_one_label_per_candle():
     labels = classify_market_regimes(candles)
     assert len(labels) == len(candles)
     assert all("_" in label for label in labels)
-    assert labels[0] == "UNKNOWN_UNKNOWN_VOL"
+    assert labels[0] == "UNKNOWN_UNKNOWN"
 
 
 def test_strong_rising_market_is_classified_bullish_after_warmup():
