@@ -1,0 +1,23 @@
+{
+  "task_id": "btc1h-regime-entry-discovery-20261221-01",
+  "operation": "entry_edge_discovery",
+  "created_at": "2026-12-21T00:00:00Z",
+  "purpose": "Nested chronological discovery of market-regime and directional entry filters after TP/SL/horizon grid produced no eligible candidates; research only.",
+  "parameters": {
+    "train_lookback": 20000,
+    "test_size": 5000,
+    "min_train_trades": 100,
+    "target": 0.01,
+    "stop": 0.005,
+    "horizon": 24,
+    "fee_bps": 5,
+    "slippage_bps": 2
+  },
+  "safety": {
+    "historical_data_only": true,
+    "forecast": false,
+    "order_placed": false,
+    "live_trading": false,
+    "require_independent_holdout_before_any_paper_candidate": true
+  }
+}
