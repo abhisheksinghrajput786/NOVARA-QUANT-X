@@ -64,6 +64,24 @@ Supported intervals: `1m, 3m, 5m, 15m, 30m, 1h, 2h, 4h, 6h, 8h, 12h, 1d, 3d, 1w,
 
 Files are written under `data/historical/` and named `SYMBOL_INTERVAL.csv`. Re-running a download merges candles by open timestamp rather than adding duplicates. Do not commit generated data files.
 
+## Research backtesting engine (new)
+
+A baseline SMA crossover backtester is available for saved OHLCV CSV data. It calculates signals from a completed candle close and executes at the **next candle open** to avoid look-ahead bias. It charges configurable taker-style fees and adverse slippage on both entry and exit, uses 1x notional sizing, and reports return, maximum drawdown, trade count, win rate, and profit factor.
+
+Example (after downloading candles):
+
+```bash
+python backtest_sma.py --input data/historical/BTCUSDT_1h.csv --symbol BTCUSDT --fast 20 --slow 50 --initial-equity 1000 --fee-bps 5 --slippage-bps 2
+```
+
+Long-only variant:
+
+```bash
+python backtest_sma.py --input data/historical/ETHUSDT_1h.csv --symbol ETHUSDT --fast 20 --slow 50 --long-only
+```
+
+Reports are written to `data/backtests/` (summary CSV and trade-by-trade CSV) and are excluded from Git. This is a deliberately simple baseline, not an optimized strategy. Funding payments, liquidation, market impact beyond the fixed slippage assumption, and intra-candle stops are not modeled. Test across multiple symbols and out-of-sample periods before drawing conclusions. No live orders are placed.
+
 ## Current network limitation
 
 A GitHub Actions run on 2026-12-17 reached the Binance USD-M Futures REST endpoint but received HTTP 451 from `fapi.binance.com/fapi/v1/exchangeInfo`. This is a network/region availability restriction, not a Python or GitHub permission failure. The archive downloader is the supported fallback for **historical candles only**. The dynamic live Top-10 snapshot workflow remains dependent on the Futures REST endpoints and is not considered operational until a permitted live market-data source is available. No proxy or geographic restriction bypass is used.
