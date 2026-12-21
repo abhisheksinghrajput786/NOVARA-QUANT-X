@@ -91,7 +91,7 @@ def run(candles, train_lookback, test_size, min_trades, stride, horizon,
                                 "range_atr_min":rng,"training":train})
         # De-duplicate identical configs and evaluate only on the next untouched fold.
         for cfg in selected:
-            test_i=signal_indices(rows_by_lb[cfg["breakout_lookback"]],start,end,stride,
+            test_i=signal_indices(rows_by_lb[cfg["breakout_lookback"]],start,max(start,end-horizon),stride,
                 cfg["side"],cfg["volume_ratio_min"],cfg["close_location_min"],cfg["range_atr_min"])
             cfg["out_of_sample"]=returns_for(candles,test_i,cfg["side"],horizon,cost)
         folds.append({"fold":fold+1,"training_range":[max(0,start-train_lookback),start-1],
