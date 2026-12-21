@@ -4,7 +4,8 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from data_engine.strategy_research import STRATEGIES, build_targets, evaluate_targets
+from data_engine.strategy_research import build_targets, evaluate_targets
+from data_engine.walk_forward import STRATEGIES
 
 
 def run_stitched_walk_forward(
