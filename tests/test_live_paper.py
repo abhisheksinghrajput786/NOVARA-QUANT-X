@@ -18,6 +18,8 @@ def test_live_paper_account_processes_signal_and_persists(tmp_path):
     assert account.process_signal(history, len(history) - 1, execution, "ema") is True
     assert account.state["direction"] == 1
     assert account.state["quantity"] > 0
+    # Fill uses the latest observed candle price (close field), not its earlier open.
+    assert account.state["entry_price"] > 141
     assert account.state["last_signal_open_time"] == history[-1]["open_time"]
     reloaded = LivePaperAccount(tmp_path / "state.json")
     assert reloaded.state["direction"] == 1
