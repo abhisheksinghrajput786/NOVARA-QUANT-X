@@ -91,6 +91,10 @@ def run_paper_simulation(
         if target != direction:
             if direction:
                 close_position(current_mark, timestamp)
+                current_equity = cash
+                peak_equity = max(peak_equity, current_equity)
+                daily_loss_pct = max(0.0, (day_start_equity - current_equity) / day_start_equity * 100.0) if day_start_equity > 0 else 0.0
+                drawdown_pct = max(0.0, (peak_equity - current_equity) / peak_equity * 100.0) if peak_equity > 0 else 0.0
             if target:
                 risk_checks += 1
                 risk = assess_trade_risk(
