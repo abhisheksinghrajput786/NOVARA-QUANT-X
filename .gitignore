@@ -226,3 +226,6 @@ __marimo__/
 data/raw/*
 data/historical/*
 !data/.gitkeep
+
+# Generated backtest reports (keep results out of Git)
+data/backtests/*
