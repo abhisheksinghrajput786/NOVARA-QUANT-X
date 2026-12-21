@@ -1,0 +1,14 @@
+{
+  "task_id": "btc1h-liquidity-sweep-independent-validation-20261221-01",
+  "operation": "liquidity_sweep_validation",
+  "parameters": {
+    "symbols": [
+      "BTCUSDT",
+      "ETHUSDT",
+      "BNBUSDT",
+      "SOLUSDT"
+    ],
+    "horizon": 12,
+    "holdout_fraction": 0.3
+  }
+}
