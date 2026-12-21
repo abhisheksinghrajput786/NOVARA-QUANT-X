@@ -45,3 +45,8 @@ def test_parse_csv_list_rejects_invalid_symbols():
 def test_parse_csv_list_rejects_empty_list():
     with pytest.raises(ValueError, match="at least one"):
         parse_csv_list(" , ", pattern=r"[A-Z0-9]+", label="intervals")
+
+def test_parse_csv_list_preserves_case_for_intervals():
+    assert parse_csv_list(
+        "1h,4h,1M", pattern=r"[0-9]+[mhdwM]", label="intervals", uppercase=False
+    ) == ["1h", "4h", "1M"]
