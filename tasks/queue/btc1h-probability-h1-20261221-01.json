@@ -1,0 +1,16 @@
+{
+  "task_id": "btc1h-probability-h1-20261221-01",
+  "operation": "probability_calibration",
+  "created_at": "2026-12-21T08:30:00Z",
+  "parameters": {
+    "train_lookback": 20000,
+    "test_size": 5000,
+    "min_train_trades": 100,
+    "fee_bps": 5,
+    "slippage_bps": 2,
+    "horizon": 1,
+    "target_pct": 0.01,
+    "stop_pct": 0.005,
+    "min_samples": 100
+  }
+}
