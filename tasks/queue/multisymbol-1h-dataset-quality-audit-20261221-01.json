@@ -1,0 +1,12 @@
+{
+  "task_id": "multisymbol-1h-dataset-quality-audit-20261221-01",
+  "operation": "dataset_quality_audit",
+  "parameters": {
+    "symbols": [
+      "BTCUSDT",
+      "ETHUSDT",
+      "BNBUSDT",
+      "SOLUSDT"
+    ]
+  }
+}
