@@ -1,0 +1,2093 @@
+{
+  "task_id": "btc1h-tpsl-horizon-grid-20261221-01",
+  "status": "completed",
+  "started_at": "2026-12-21T09:17:22.794478+00:00",
+  "completed_at": "2026-12-21T09:17:23.988076+00:00",
+  "execution": "local historical research only",
+  "order_placed": false,
+  "report": {
+    "evaluation": "nested_chronological_tp_sl_horizon_selection",
+    "candles": 60624,
+    "train_lookback_candles": 20000,
+    "test_fold_size_candles": 5000,
+    "signal_stride_candles": 48,
+    "maximum_candidate_horizon_candles": 48,
+    "candidate_grid": {
+      "targets_pct": [
+        0.005,
+        0.0075,
+        0.01,
+        0.015
+      ],
+      "stops_pct": [
+        0.003,
+        0.005,
+        0.0075,
+        0.01
+      ],
+      "horizons_candles": [
+        6,
+        12,
+        24,
+        48
+      ]
+    },
+    "candidate_grid_size": 64,
+    "minimum_training_trades": 100,
+    "selection_rule": "Highest positive 95% lower confidence bound of mean net training return; otherwise NO_TRADE. Candidates use strictly prior, non-overlapping labels.",
+    "fee_bps_per_side": 5.0,
+    "slippage_bps_per_side": 2.0,
+    "base_round_trip_cost_pct": 0.14,
+    "training_test_windows_disjoint": true,
+    "test_outcome_windows_non_overlapping": true,
+    "forecast": false,
+    "order_placed": false,
+    "limitations": [
+      "Exploratory parameter search; selection across many candidates can still overfit.",
+      "A final untouched holdout and paper execution study are required before any deployment.",
+      "Funding, market impact, queue position, liquidation, and partial fills are excluded.",
+      "OHLC candles cannot reveal the true intrabar path; same-candle target/stop ties assume stop first.",
+      "Flat folds are intentionally retained when no candidate clears the training confidence threshold."
+    ],
+    "LONG": {
+      "folds": [
+        {
+          "fold": 1,
+          "training_signal_range": [
+            0,
+            19951
+          ],
+          "test_signal_range": [
+            20000,
+            24951
+          ],
+          "training_candidates": 64,
+          "eligible_candidates": 0,
+          "selection": {
+            "status": "NO_TRADE"
+          },
+          "test": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "win_rate_pct": null,
+            "average_net_return_pct": null,
+            "std_error_pct": null,
+            "lower_confidence_bound_net_pct": null,
+            "compounded_return_pct": 0.0,
+            "max_drawdown_pct": 0.0,
+            "profit_factor": null,
+            "round_trip_cost_pct": 0.14
+          },
+          "unresolved_test_windows": 0,
+          "top_training_candidates": [
+            {
+              "target_pct": 0.01,
+              "stop_pct": 0.0075,
+              "horizon_candles": 48,
+              "trades": 416,
+              "wins": 178,
+              "losses": 238,
+              "win_rate_pct": 42.78846153846153,
+              "average_net_return_pct": -0.14120192307692309,
+              "std_error_pct": 0.042502957363064434,
+              "lower_confidence_bound_net_pct": -0.22450771950852938,
+              "unresolved_training_windows": 0
+            },
+            {
+              "target_pct": 0.01,
+              "stop_pct": 0.003,
+              "horizon_candles": 24,
+              "trades": 416,
+              "wins": 85,
+              "losses": 331,
+              "win_rate_pct": 20.432692307692307,
+              "average_net_return_pct": -0.174375,
+              "std_error_pct": 0.02573057153945454,
+              "lower_confidence_bound_net_pct": -0.2248069202173309,
+              "unresolved_training_windows": 0
+            },
+            {
+              "target_pct": 0.01,
+              "stop_pct": 0.003,
+              "horizon_candles": 48,
+              "trades": 416,
+              "wins": 85,
+              "losses": 331,
+              "win_rate_pct": 20.432692307692307,
+              "average_net_return_pct": -0.174375,
+              "std_error_pct": 0.02573057153945454,
+              "lower_confidence_bound_net_pct": -0.2248069202173309,
+              "unresolved_training_windows": 0
+            },
+            {
+              "target_pct": 0.015,
+              "stop_pct": 0.003,
+              "horizon_candles": 24,
+              "trades": 414,
+              "wins": 63,
+              "losses": 351,
+              "win_rate_pct": 15.217391304347828,
+              "average_net_return_pct": -0.16608695652173913,
+              "std_error_pct": 0.03181419737565309,
+              "lower_confidence_bound_net_pct": -0.22844278337801918,
+              "unresolved_training_windows": 2
+            },
+            {
+              "target_pct": 0.015,
+              "stop_pct": 0.003,
+              "horizon_candles": 48,
+              "trades": 416,
+              "wins": 63,
+              "losses": 353,
+              "win_rate_pct": 15.144230769230768,
+              "average_net_return_pct": -0.16740384615384618,
+              "std_error_pct": 0.03167471774415605,
+              "lower_confidence_bound_net_pct": -0.22948629293239203,
+              "unresolved_training_windows": 0
+            }
+          ],
+          "top_eligible_candidates": []
+        },
+        {
+          "fold": 2,
+          "training_signal_range": [
+            5000,
+            24951
+          ],
+          "test_signal_range": [
+            25000,
+            29951
+          ],
+          "training_candidates": 64,
+          "eligible_candidates": 0,
+          "selection": {
+            "status": "NO_TRADE"
+          },
+          "test": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "win_rate_pct": null,
+            "average_net_return_pct": null,
+            "std_error_pct": null,
+            "lower_confidence_bound_net_pct": null,
+            "compounded_return_pct": 0.0,
+            "max_drawdown_pct": 0.0,
+            "profit_factor": null,
+            "round_trip_cost_pct": 0.14
+          },
+          "unresolved_test_windows": 0,
+          "top_training_candidates": [
+            {
+              "target_pct": 0.015,
+              "stop_pct": 0.005,
+              "horizon_candles": 48,
+              "trades": 416,
+              "wins": 105,
+              "losses": 311,
+              "win_rate_pct": 25.240384615384613,
+              "average_net_return_pct": -0.13519230769230772,
+              "std_error_pct": 0.0426468993040135,
+              "lower_confidence_bound_net_pct": -0.21878023032817417,
+              "unresolved_training_windows": 0
+            },
+            {
+              "target_pct": 0.015,
+              "stop_pct": 0.003,
+              "horizon_candles": 48,
+              "trades": 416,
+              "wins": 64,
+              "losses": 352,
+              "win_rate_pct": 15.384615384615385,
+              "average_net_return_pct": -0.1630769230769231,
+              "std_error_pct": 0.03187986288647156,
+              "lower_confidence_bound_net_pct": -0.22556145433440733,
+              "unresolved_training_windows": 0
+            },
+            {
+              "target_pct": 0.015,
+              "stop_pct": 0.003,
+              "horizon_candles": 24,
+              "trades": 411,
+              "wins": 62,
+              "losses": 349,
+              "win_rate_pct": 15.085158150851582,
+              "average_net_return_pct": -0.16846715328467154,
+              "std_error_pct": 0.03181612711335746,
+              "lower_confidence_bound_net_pct": -0.23082676242685218,
+              "unresolved_training_windows": 5
+            },
+            {
+              "target_pct": 0.015,
+              "stop_pct": 0.003,
+              "horizon_candles": 12,
+              "trades": 408,
+              "wins": 61,
+              "losses": 347,
+              "win_rate_pct": 14.950980392156863,
+              "average_net_return_pct": -0.1708823529411765,
+              "std_error_pct": 0.031815942442155735,
+              "lower_confidence_bound_net_pct": -0.23324160012780176,
+              "unresolved_training_windows": 8
+            },
+            {
+              "target_pct": 0.015,
+              "stop_pct": 0.005,
+              "horizon_candles": 24,
+              "trades": 409,
+              "wins": 100,
+              "losses": 309,
+              "win_rate_pct": 24.449877750611247,
+              "average_net_return_pct": -0.1510024449877751,
+              "std_error_pct": 0.04255551452758087,
+              "lower_confidence_bound_net_pct": -0.2344112534618336,
+              "unresolved_training_windows": 7
+            }
+          ],
+          "top_eligible_candidates": []
+        },
+        {
+          "fold": 3,
+          "training_signal_range": [
+            10000,
+            29951
+          ],
+          "test_signal_range": [
+            30000,
+            34951
+          ],
+          "training_candidates": 64,
+          "eligible_candidates": 0,
+          "selection": {
+            "status": "NO_TRADE"
+          },
+          "test": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "win_rate_pct": null,
+            "average_net_return_pct": null,
+            "std_error_pct": null,
+            "lower_confidence_bound_net_pct": null,
+            "compounded_return_pct": 0.0,
+            "max_drawdown_pct": 0.0,
+            "profit_factor": null,
+            "round_trip_cost_pct": 0.14
+          },
+          "unresolved_test_windows": 0,
+          "top_training_candidates": [
+            {
+              "target_pct": 0.01,
+              "stop_pct": 0.003,
+              "horizon_candles": 48,
+              "trades": 416,
+              "wins": 93,
+              "losses": 323,
+              "win_rate_pct": 22.355769230769234,
+              "average_net_return_pct": -0.149375,
+              "std_error_pct": 0.026586961628107444,
+              "lower_confidence_bound_net_pct": -0.2014854447910906,
+              "unresolved_training_windows": 0
+            },
+            {
+              "target_pct": 0.01,
+              "stop_pct": 0.003,
+              "horizon_candles": 24,
+              "trades": 412,
+              "wins": 91,
+              "losses": 321,
+              "win_rate_pct": 22.0873786407767,
+              "average_net_return_pct": -0.15286407766990293,
+              "std_error_pct": 0.02660102906451953,
+              "lower_confidence_bound_net_pct": -0.2050020946363612,
+              "unresolved_training_windows": 4
+            },
+            {
+              "target_pct": 0.015,
+              "stop_pct": 0.003,
+              "horizon_candles": 48,
+              "trades": 415,
+              "wins": 69,
+              "losses": 346,
+              "win_rate_pct": 16.626506024096386,
+              "average_net_return_pct": -0.14072289156626508,
+              "std_error_pct": 0.032937211806923904,
+              "lower_confidence_bound_net_pct": -0.20527982670783593,
+              "unresolved_training_windows": 1
+            },
+            {
+              "target_pct": 0.0075,
+              "stop_pct": 0.003,
+              "horizon_candles": 48,
+              "trades": 416,
+              "wins": 110,
+              "losses": 306,
+              "win_rate_pct": 26.442307692307693,
+              "average_net_return_pct": -0.16235576923076925,
+              "std_error_pct": 0.02273154611951738,
+              "lower_confidence_bound_net_pct": -0.2069095996250233,
+              "unresolved_training_windows": 0
+            },
+            {
+              "target_pct": 0.015,
+              "stop_pct": 0.003,
+              "horizon_candles": 24,
+              "trades": 408,
+              "wins": 67,
+              "losses": 341,
+              "win_rate_pct": 16.42156862745098,
+              "average_net_return_pct": -0.14441176470588238,
+              "std_error_pct": 0.03305443424572512,
+              "lower_confidence_bound_net_pct": -0.20919845582750363,
+              "unresolved_training_windows": 8
+            }
+          ],
+          "top_eligible_candidates": []
+        },
+        {
+          "fold": 4,
+          "training_signal_range": [
+            15000,
+            34951
+          ],
+          "test_signal_range": [
+            35000,
+            39951
+          ],
+          "training_candidates": 64,
+          "eligible_candidates": 0,
+          "selection": {
+            "status": "NO_TRADE"
+          },
+          "test": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "win_rate_pct": null,
+            "average_net_return_pct": null,
+            "std_error_pct": null,
+            "lower_confidence_bound_net_pct": null,
+            "compounded_return_pct": 0.0,
+            "max_drawdown_pct": 0.0,
+            "profit_factor": null,
+            "round_trip_cost_pct": 0.14
+          },
+          "unresolved_test_windows": 0,
+          "top_training_candidates": [
+            {
+              "target_pct": 0.0075,
+              "stop_pct": 0.003,
+              "horizon_candles": 24,
+              "trades": 408,
+              "wins": 121,
+              "losses": 287,
+              "win_rate_pct": 29.65686274509804,
+              "average_net_return_pct": -0.1286029411764706,
+              "std_error_pct": 0.02377199142306102,
+              "lower_confidence_bound_net_pct": -0.17519604436567018,
+              "unresolved_training_windows": 8
+            },
+            {
+              "target_pct": 0.01,
+              "stop_pct": 0.003,
+              "horizon_candles": 24,
+              "trades": 405,
+              "wins": 99,
+              "losses": 306,
+              "win_rate_pct": 24.444444444444443,
+              "average_net_return_pct": -0.12222222222222222,
+              "std_error_pct": 0.02779559384653449,
+              "lower_confidence_bound_net_pct": -0.1767015861614298,
+              "unresolved_training_windows": 11
+            },
+            {
+              "target_pct": 0.01,
+              "stop_pct": 0.003,
+              "horizon_candles": 48,
+              "trades": 415,
+              "wins": 101,
+              "losses": 314,
+              "win_rate_pct": 24.337349397590362,
+              "average_net_return_pct": -0.12361445783132531,
+              "std_error_pct": 0.027417041913026546,
+              "lower_confidence_bound_net_pct": -0.17735185998085734,
+              "unresolved_training_windows": 1
+            },
+            {
+              "target_pct": 0.0075,
+              "stop_pct": 0.003,
+              "horizon_candles": 48,
+              "trades": 415,
+              "wins": 121,
+              "losses": 294,
+              "win_rate_pct": 29.156626506024097,
+              "average_net_return_pct": -0.133855421686747,
+              "std_error_pct": 0.023453484872251663,
+              "lower_confidence_bound_net_pct": -0.17982425203636027,
+              "unresolved_training_windows": 1
+            },
+            {
+              "target_pct": 0.015,
+              "stop_pct": 0.003,
+              "horizon_candles": 48,
+              "trades": 414,
+              "wins": 75,
+              "losses": 339,
+              "win_rate_pct": 18.115942028985508,
+              "average_net_return_pct": -0.1139130434782609,
+              "std_error_pct": 0.03411360519475808,
+              "lower_confidence_bound_net_pct": -0.18077570965998674,
+              "unresolved_training_windows": 2
+            }
+          ],
+          "top_eligible_candidates": []
+        },
+        {
+          "fold": 5,
+          "training_signal_range": [
+            20000,
+            39951
+          ],
+          "test_signal_range": [
+            40000,
+            44951
+          ],
+          "training_candidates": 64,
+          "eligible_candidates": 0,
+          "selection": {
+            "status": "NO_TRADE"
+          },
+          "test": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "win_rate_pct": null,
+            "average_net_return_pct": null,
+            "std_error_pct": null,
+            "lower_confidence_bound_net_pct": null,
+            "compounded_return_pct": 0.0,
+            "max_drawdown_pct": 0.0,
+            "profit_factor": null,
+            "round_trip_cost_pct": 0.14
+          },
+          "unresolved_test_windows": 0,
+          "top_training_candidates": [
+            {
+              "target_pct": 0.005,
+              "stop_pct": 0.0075,
+              "horizon_candles": 48,
+              "trades": 416,
+              "wins": 258,
+              "losses": 158,
+              "win_rate_pct": 62.019230769230774,
+              "average_net_return_pct": -0.1147596153846154,
+              "std_error_pct": 0.029780434542154843,
+              "lower_confidence_bound_net_pct": -0.1731292670872389,
+              "unresolved_training_windows": 0
+            },
+            {
+              "target_pct": 0.0075,
+              "stop_pct": 0.0075,
+              "horizon_candles": 48,
+              "trades": 415,
+              "wins": 218,
+              "losses": 197,
+              "win_rate_pct": 52.53012048192771,
+              "average_net_return_pct": -0.10204819277108436,
+              "std_error_pct": 0.036813266234344416,
+              "lower_confidence_bound_net_pct": -0.17420219459039943,
+              "unresolved_training_windows": 1
+            },
+            {
+              "target_pct": 0.005,
+              "stop_pct": 0.0075,
+              "horizon_candles": 24,
+              "trades": 405,
+              "wins": 251,
+              "losses": 154,
+              "win_rate_pct": 61.97530864197531,
+              "average_net_return_pct": -0.11530864197530864,
+              "std_error_pct": 0.030189889844836722,
+              "lower_confidence_bound_net_pct": -0.17448082607118862,
+              "unresolved_training_windows": 11
+            },
+            {
+              "target_pct": 0.005,
+              "stop_pct": 0.0075,
+              "horizon_candles": 12,
+              "trades": 387,
+              "wins": 240,
+              "losses": 147,
+              "win_rate_pct": 62.01550387596899,
+              "average_net_return_pct": -0.11480620155038762,
+              "std_error_pct": 0.030879459062421493,
+              "lower_confidence_bound_net_pct": -0.17532994131273374,
+              "unresolved_training_windows": 29
+            },
+            {
+              "target_pct": 0.005,
+              "stop_pct": 0.01,
+              "horizon_candles": 12,
+              "trades": 385,
+              "wins": 265,
+              "losses": 120,
+              "win_rate_pct": 68.83116883116884,
+              "average_net_return_pct": -0.10753246753246759,
+              "std_error_pct": 0.03545508062961292,
+              "lower_confidence_bound_net_pct": -0.1770244255665089,
+              "unresolved_training_windows": 31
+            }
+          ],
+          "top_eligible_candidates": []
+        },
+        {
+          "fold": 6,
+          "training_signal_range": [
+            25000,
+            44951
+          ],
+          "test_signal_range": [
+            45000,
+            49951
+          ],
+          "training_candidates": 64,
+          "eligible_candidates": 0,
+          "selection": {
+            "status": "NO_TRADE"
+          },
+          "test": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "win_rate_pct": null,
+            "average_net_return_pct": null,
+            "std_error_pct": null,
+            "lower_confidence_bound_net_pct": null,
+            "compounded_return_pct": 0.0,
+            "max_drawdown_pct": 0.0,
+            "profit_factor": null,
+            "round_trip_cost_pct": 0.14
+          },
+          "unresolved_test_windows": 0,
+          "top_training_candidates": [
+            {
+              "target_pct": 0.005,
+              "stop_pct": 0.01,
+              "horizon_candles": 24,
+              "trades": 400,
+              "wins": 285,
+              "losses": 115,
+              "win_rate_pct": 71.25,
+              "average_net_return_pct": -0.07125000000000005,
+              "std_error_pct": 0.033987261269061216,
+              "lower_confidence_bound_net_pct": -0.13786503208736003,
+              "unresolved_training_windows": 16
+            },
+            {
+              "target_pct": 0.005,
+              "stop_pct": 0.01,
+              "horizon_candles": 48,
+              "trades": 413,
+              "wins": 293,
+              "losses": 120,
+              "win_rate_pct": 70.94430992736078,
+              "average_net_return_pct": -0.07583535108958842,
+              "std_error_pct": 0.03355189334488731,
+              "lower_confidence_bound_net_pct": -0.14159706204556755,
+              "unresolved_training_windows": 3
+            },
+            {
+              "target_pct": 0.005,
+              "stop_pct": 0.01,
+              "horizon_candles": 12,
+              "trades": 374,
+              "wins": 265,
+              "losses": 109,
+              "win_rate_pct": 70.85561497326202,
+              "average_net_return_pct": -0.07716577540106956,
+              "std_error_pct": 0.035294044334250776,
+              "lower_confidence_bound_net_pct": -0.1463421022962011,
+              "unresolved_training_windows": 42
+            },
+            {
+              "target_pct": 0.0075,
+              "stop_pct": 0.01,
+              "horizon_candles": 24,
+              "trades": 388,
+              "wins": 239,
+              "losses": 149,
+              "win_rate_pct": 61.5979381443299,
+              "average_net_return_pct": -0.06203608247422686,
+              "std_error_pct": 0.04326561937142769,
+              "lower_confidence_bound_net_pct": -0.14683669644222513,
+              "unresolved_training_windows": 28
+            },
+            {
+              "target_pct": 0.005,
+              "stop_pct": 0.01,
+              "horizon_candles": 6,
+              "trades": 332,
+              "wins": 236,
+              "losses": 96,
+              "win_rate_pct": 71.08433734939759,
+              "average_net_return_pct": -0.0737349397590362,
+              "std_error_pct": 0.03737926835737785,
+              "lower_confidence_bound_net_pct": -0.1469983057394968,
+              "unresolved_training_windows": 84
+            }
+          ],
+          "top_eligible_candidates": []
+        },
+        {
+          "fold": 7,
+          "training_signal_range": [
+            30000,
+            49951
+          ],
+          "test_signal_range": [
+            50000,
+            54951
+          ],
+          "training_candidates": 64,
+          "eligible_candidates": 0,
+          "selection": {
+            "status": "NO_TRADE"
+          },
+          "test": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "win_rate_pct": null,
+            "average_net_return_pct": null,
+            "std_error_pct": null,
+            "lower_confidence_bound_net_pct": null,
+            "compounded_return_pct": 0.0,
+            "max_drawdown_pct": 0.0,
+            "profit_factor": null,
+            "round_trip_cost_pct": 0.14
+          },
+          "unresolved_test_windows": 0,
+          "top_training_candidates": [
+            {
+              "target_pct": 0.005,
+              "stop_pct": 0.01,
+              "horizon_candles": 6,
+              "trades": 280,
+              "wins": 204,
+              "losses": 76,
+              "win_rate_pct": 72.85714285714285,
+              "average_net_return_pct": -0.04714285714285719,
+              "std_error_pct": 0.03993493721050007,
+              "lower_confidence_bound_net_pct": -0.12541533407543734,
+              "unresolved_training_windows": 136
+            },
+            {
+              "target_pct": 0.005,
+              "stop_pct": 0.0075,
+              "horizon_candles": 6,
+              "trades": 299,
+              "wins": 194,
+              "losses": 105,
+              "win_rate_pct": 64.88294314381271,
+              "average_net_return_pct": -0.07896321070234115,
+              "std_error_pct": 0.034564175941031956,
+              "lower_confidence_bound_net_pct": -0.14670899554676378,
+              "unresolved_training_windows": 117
+            },
+            {
+              "target_pct": 0.005,
+              "stop_pct": 0.01,
+              "horizon_candles": 12,
+              "trades": 351,
+              "wins": 246,
+              "losses": 105,
+              "win_rate_pct": 70.08547008547008,
+              "average_net_return_pct": -0.08871794871794876,
+              "std_error_pct": 0.0367123617007086,
+              "lower_confidence_bound_net_pct": -0.16067417765133762,
+              "unresolved_training_windows": 65
+            },
+            {
+              "target_pct": 0.0075,
+              "stop_pct": 0.01,
+              "horizon_candles": 6,
+              "trades": 219,
+              "wins": 136,
+              "losses": 83,
+              "win_rate_pct": 62.10045662100456,
+              "average_net_return_pct": -0.05324200913242015,
+              "std_error_pct": 0.057500839774630545,
+              "lower_confidence_bound_net_pct": -0.16594365509069603,
+              "unresolved_training_windows": 197
+            },
+            {
+              "target_pct": 0.005,
+              "stop_pct": 0.0075,
+              "horizon_candles": 12,
+              "trades": 365,
+              "wins": 229,
+              "losses": 136,
+              "win_rate_pct": 62.73972602739726,
+              "average_net_return_pct": -0.10575342465753425,
+              "std_error_pct": 0.031677700767870236,
+              "lower_confidence_bound_net_pct": -0.1678417181625599,
+              "unresolved_training_windows": 51
+            }
+          ],
+          "top_eligible_candidates": []
+        },
+        {
+          "fold": 8,
+          "training_signal_range": [
+            35000,
+            54951
+          ],
+          "test_signal_range": [
+            55000,
+            59951
+          ],
+          "training_candidates": 64,
+          "eligible_candidates": 0,
+          "selection": {
+            "status": "NO_TRADE"
+          },
+          "test": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "win_rate_pct": null,
+            "average_net_return_pct": null,
+            "std_error_pct": null,
+            "lower_confidence_bound_net_pct": null,
+            "compounded_return_pct": 0.0,
+            "max_drawdown_pct": 0.0,
+            "profit_factor": null,
+            "round_trip_cost_pct": 0.14
+          },
+          "unresolved_test_windows": 0,
+          "top_training_candidates": [
+            {
+              "target_pct": 0.0075,
+              "stop_pct": 0.0075,
+              "horizon_candles": 24,
+              "trades": 398,
+              "wins": 221,
+              "losses": 177,
+              "win_rate_pct": 55.527638190954775,
+              "average_net_return_pct": -0.05708542713567841,
+              "std_error_pct": 0.037410688729976646,
+              "lower_confidence_bound_net_pct": -0.13041037704643263,
+              "unresolved_training_windows": 18
+            },
+            {
+              "target_pct": 0.005,
+              "stop_pct": 0.0075,
+              "horizon_candles": 6,
+              "trades": 352,
+              "wins": 231,
+              "losses": 121,
+              "win_rate_pct": 65.625,
+              "average_net_return_pct": -0.06968750000000001,
+              "std_error_pct": 0.03168928689814979,
+              "lower_confidence_bound_net_pct": -0.1317985023203736,
+              "unresolved_training_windows": 64
+            },
+            {
+              "target_pct": 0.0075,
+              "stop_pct": 0.0075,
+              "horizon_candles": 48,
+              "trades": 414,
+              "wins": 229,
+              "losses": 185,
+              "win_rate_pct": 55.31400966183575,
+              "average_net_return_pct": -0.06028985507246378,
+              "std_error_pct": 0.03669606509163838,
+              "lower_confidence_bound_net_pct": -0.132214142652075,
+              "unresolved_training_windows": 2
+            },
+            {
+              "target_pct": 0.005,
+              "stop_pct": 0.0075,
+              "horizon_candles": 12,
+              "trades": 392,
+              "wins": 256,
+              "losses": 136,
+              "win_rate_pct": 65.3061224489796,
+              "average_net_return_pct": -0.07367346938775511,
+              "std_error_pct": 0.030090195133652475,
+              "lower_confidence_bound_net_pct": -0.13265025184971396,
+              "unresolved_training_windows": 24
+            },
+            {
+              "target_pct": 0.005,
+              "stop_pct": 0.0075,
+              "horizon_candles": 24,
+              "trades": 408,
+              "wins": 266,
+              "losses": 142,
+              "win_rate_pct": 65.19607843137256,
+              "average_net_return_pct": -0.07504901960784315,
+              "std_error_pct": 0.029514649885398224,
+              "lower_confidence_bound_net_pct": -0.13289773338322367,
+              "unresolved_training_windows": 8
+            }
+          ],
+          "top_eligible_candidates": []
+        },
+        {
+          "fold": 9,
+          "training_signal_range": [
+            40000,
+            59951
+          ],
+          "test_signal_range": [
+            60000,
+            60527
+          ],
+          "training_candidates": 64,
+          "eligible_candidates": 0,
+          "selection": {
+            "status": "NO_TRADE"
+          },
+          "test": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "win_rate_pct": null,
+            "average_net_return_pct": null,
+            "std_error_pct": null,
+            "lower_confidence_bound_net_pct": null,
+            "compounded_return_pct": 0.0,
+            "max_drawdown_pct": 0.0,
+            "profit_factor": null,
+            "round_trip_cost_pct": 0.14
+          },
+          "unresolved_test_windows": 0,
+          "top_training_candidates": [
+            {
+              "target_pct": 0.005,
+              "stop_pct": 0.01,
+              "horizon_candles": 6,
+              "trades": 316,
+              "wins": 226,
+              "losses": 90,
+              "win_rate_pct": 71.51898734177216,
+              "average_net_return_pct": -0.06721518987341776,
+              "std_error_pct": 0.038143836646723064,
+              "lower_confidence_bound_net_pct": -0.14197710970099497,
+              "unresolved_training_windows": 100
+            },
+            {
+              "target_pct": 0.01,
+              "stop_pct": 0.01,
+              "horizon_candles": 48,
+              "trades": 411,
+              "wins": 223,
+              "losses": 188,
+              "win_rate_pct": 54.257907542579076,
+              "average_net_return_pct": -0.05484184914841856,
+              "std_error_pct": 0.0492070808245818,
+              "lower_confidence_bound_net_pct": -0.15128772756459888,
+              "unresolved_training_windows": 5
+            },
+            {
+              "target_pct": 0.005,
+              "stop_pct": 0.01,
+              "horizon_candles": 12,
+              "trades": 370,
+              "wins": 261,
+              "losses": 109,
+              "win_rate_pct": 70.54054054054055,
+              "average_net_return_pct": -0.08189189189189194,
+              "std_error_pct": 0.03559670951412753,
+              "lower_confidence_bound_net_pct": -0.15166144253958191,
+              "unresolved_training_windows": 46
+            },
+            {
+              "target_pct": 0.0075,
+              "stop_pct": 0.01,
+              "horizon_candles": 48,
+              "trades": 413,
+              "wins": 252,
+              "losses": 161,
+              "win_rate_pct": 61.016949152542374,
+              "average_net_return_pct": -0.07220338983050853,
+              "std_error_pct": 0.04204870231963092,
+              "lower_confidence_bound_net_pct": -0.15461884637698514,
+              "unresolved_training_windows": 3
+            },
+            {
+              "target_pct": 0.005,
+              "stop_pct": 0.01,
+              "horizon_candles": 24,
+              "trades": 407,
+              "wins": 284,
+              "losses": 123,
+              "win_rate_pct": 69.77886977886978,
+              "average_net_return_pct": -0.09331695331695336,
+              "std_error_pct": 0.03418578514438555,
+              "lower_confidence_bound_net_pct": -0.16032109219994903,
+              "unresolved_training_windows": 9
+            }
+          ],
+          "top_eligible_candidates": []
+        }
+      ],
+      "out_of_sample": {
+        "trades": 0,
+        "wins": 0,
+        "losses": 0,
+        "win_rate_pct": null,
+        "average_net_return_pct": null,
+        "std_error_pct": null,
+        "lower_confidence_bound_net_pct": null,
+        "compounded_return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "profit_factor": null,
+        "round_trip_cost_pct": 0.14
+      },
+      "cost_sensitivity": {
+        "0.5x": {
+          "trades": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_rate_pct": null,
+          "average_net_return_pct": null,
+          "std_error_pct": null,
+          "lower_confidence_bound_net_pct": null,
+          "compounded_return_pct": 0.0,
+          "max_drawdown_pct": 0.0,
+          "profit_factor": null,
+          "round_trip_cost_pct": 0.07
+        },
+        "1.0x": {
+          "trades": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_rate_pct": null,
+          "average_net_return_pct": null,
+          "std_error_pct": null,
+          "lower_confidence_bound_net_pct": null,
+          "compounded_return_pct": 0.0,
+          "max_drawdown_pct": 0.0,
+          "profit_factor": null,
+          "round_trip_cost_pct": 0.14
+        },
+        "1.5x": {
+          "trades": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_rate_pct": null,
+          "average_net_return_pct": null,
+          "std_error_pct": null,
+          "lower_confidence_bound_net_pct": null,
+          "compounded_return_pct": 0.0,
+          "max_drawdown_pct": 0.0,
+          "profit_factor": null,
+          "round_trip_cost_pct": 0.21000000000000002
+        },
+        "2.0x": {
+          "trades": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_rate_pct": null,
+          "average_net_return_pct": null,
+          "std_error_pct": null,
+          "lower_confidence_bound_net_pct": null,
+          "compounded_return_pct": 0.0,
+          "max_drawdown_pct": 0.0,
+          "profit_factor": null,
+          "round_trip_cost_pct": 0.28
+        }
+      },
+      "selected_parameter_counts": {
+        "TP=0.005|SL=0.003|H=6": 0,
+        "TP=0.005|SL=0.003|H=12": 0,
+        "TP=0.005|SL=0.003|H=24": 0,
+        "TP=0.005|SL=0.003|H=48": 0,
+        "TP=0.005|SL=0.005|H=6": 0,
+        "TP=0.005|SL=0.005|H=12": 0,
+        "TP=0.005|SL=0.005|H=24": 0,
+        "TP=0.005|SL=0.005|H=48": 0,
+        "TP=0.005|SL=0.0075|H=6": 0,
+        "TP=0.005|SL=0.0075|H=12": 0,
+        "TP=0.005|SL=0.0075|H=24": 0,
+        "TP=0.005|SL=0.0075|H=48": 0,
+        "TP=0.005|SL=0.01|H=6": 0,
+        "TP=0.005|SL=0.01|H=12": 0,
+        "TP=0.005|SL=0.01|H=24": 0,
+        "TP=0.005|SL=0.01|H=48": 0,
+        "TP=0.0075|SL=0.003|H=6": 0,
+        "TP=0.0075|SL=0.003|H=12": 0,
+        "TP=0.0075|SL=0.003|H=24": 0,
+        "TP=0.0075|SL=0.003|H=48": 0,
+        "TP=0.0075|SL=0.005|H=6": 0,
+        "TP=0.0075|SL=0.005|H=12": 0,
+        "TP=0.0075|SL=0.005|H=24": 0,
+        "TP=0.0075|SL=0.005|H=48": 0,
+        "TP=0.0075|SL=0.0075|H=6": 0,
+        "TP=0.0075|SL=0.0075|H=12": 0,
+        "TP=0.0075|SL=0.0075|H=24": 0,
+        "TP=0.0075|SL=0.0075|H=48": 0,
+        "TP=0.0075|SL=0.01|H=6": 0,
+        "TP=0.0075|SL=0.01|H=12": 0,
+        "TP=0.0075|SL=0.01|H=24": 0,
+        "TP=0.0075|SL=0.01|H=48": 0,
+        "TP=0.01|SL=0.003|H=6": 0,
+        "TP=0.01|SL=0.003|H=12": 0,
+        "TP=0.01|SL=0.003|H=24": 0,
+        "TP=0.01|SL=0.003|H=48": 0,
+        "TP=0.01|SL=0.005|H=6": 0,
+        "TP=0.01|SL=0.005|H=12": 0,
+        "TP=0.01|SL=0.005|H=24": 0,
+        "TP=0.01|SL=0.005|H=48": 0,
+        "TP=0.01|SL=0.0075|H=6": 0,
+        "TP=0.01|SL=0.0075|H=12": 0,
+        "TP=0.01|SL=0.0075|H=24": 0,
+        "TP=0.01|SL=0.0075|H=48": 0,
+        "TP=0.01|SL=0.01|H=6": 0,
+        "TP=0.01|SL=0.01|H=12": 0,
+        "TP=0.01|SL=0.01|H=24": 0,
+        "TP=0.01|SL=0.01|H=48": 0,
+        "TP=0.015|SL=0.003|H=6": 0,
+        "TP=0.015|SL=0.003|H=12": 0,
+        "TP=0.015|SL=0.003|H=24": 0,
+        "TP=0.015|SL=0.003|H=48": 0,
+        "TP=0.015|SL=0.005|H=6": 0,
+        "TP=0.015|SL=0.005|H=12": 0,
+        "TP=0.015|SL=0.005|H=24": 0,
+        "TP=0.015|SL=0.005|H=48": 0,
+        "TP=0.015|SL=0.0075|H=6": 0,
+        "TP=0.015|SL=0.0075|H=12": 0,
+        "TP=0.015|SL=0.0075|H=24": 0,
+        "TP=0.015|SL=0.0075|H=48": 0,
+        "TP=0.015|SL=0.01|H=6": 0,
+        "TP=0.015|SL=0.01|H=12": 0,
+        "TP=0.015|SL=0.01|H=24": 0,
+        "TP=0.015|SL=0.01|H=48": 0
+      },
+      "no_trade_folds": 9
+    },
+    "SHORT": {
+      "folds": [
+        {
+          "fold": 1,
+          "training_signal_range": [
+            0,
+            19951
+          ],
+          "test_signal_range": [
+            20000,
+            24951
+          ],
+          "training_candidates": 64,
+          "eligible_candidates": 0,
+          "selection": {
+            "status": "NO_TRADE"
+          },
+          "test": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "win_rate_pct": null,
+            "average_net_return_pct": null,
+            "std_error_pct": null,
+            "lower_confidence_bound_net_pct": null,
+            "compounded_return_pct": 0.0,
+            "max_drawdown_pct": 0.0,
+            "profit_factor": null,
+            "round_trip_cost_pct": 0.14
+          },
+          "unresolved_test_windows": 0,
+          "top_training_candidates": [
+            {
+              "target_pct": 0.01,
+              "stop_pct": 0.003,
+              "horizon_candles": 24,
+              "trades": 416,
+              "wins": 100,
+              "losses": 316,
+              "win_rate_pct": 24.03846153846154,
+              "average_net_return_pct": -0.1275,
+              "std_error_pct": 0.027269019006747594,
+              "lower_confidence_bound_net_pct": -0.1809472772532253,
+              "unresolved_training_windows": 0
+            },
+            {
+              "target_pct": 0.01,
+              "stop_pct": 0.003,
+              "horizon_candles": 48,
+              "trades": 416,
+              "wins": 100,
+              "losses": 316,
+              "win_rate_pct": 24.03846153846154,
+              "average_net_return_pct": -0.1275,
+              "std_error_pct": 0.027269019006747594,
+              "lower_confidence_bound_net_pct": -0.1809472772532253,
+              "unresolved_training_windows": 0
+            },
+            {
+              "target_pct": 0.0075,
+              "stop_pct": 0.003,
+              "horizon_candles": 24,
+              "trades": 416,
+              "wins": 120,
+              "losses": 296,
+              "win_rate_pct": 28.846153846153843,
+              "average_net_return_pct": -0.1371153846153846,
+              "std_error_pct": 0.02335115672257614,
+              "lower_confidence_bound_net_pct": -0.18288365179163385,
+              "unresolved_training_windows": 0
+            },
+            {
+              "target_pct": 0.0075,
+              "stop_pct": 0.003,
+              "horizon_candles": 48,
+              "trades": 416,
+              "wins": 120,
+              "losses": 296,
+              "win_rate_pct": 28.846153846153843,
+              "average_net_return_pct": -0.1371153846153846,
+              "std_error_pct": 0.02335115672257614,
+              "lower_confidence_bound_net_pct": -0.18288365179163385,
+              "unresolved_training_windows": 0
+            },
+            {
+              "target_pct": 0.01,
+              "stop_pct": 0.003,
+              "horizon_candles": 12,
+              "trades": 404,
+              "wins": 96,
+              "losses": 308,
+              "win_rate_pct": 23.762376237623762,
+              "average_net_return_pct": -0.1310891089108911,
+              "std_error_pct": 0.02756261627344467,
+              "lower_confidence_bound_net_pct": -0.18511183680684265,
+              "unresolved_training_windows": 12
+            }
+          ],
+          "top_eligible_candidates": []
+        },
+        {
+          "fold": 2,
+          "training_signal_range": [
+            5000,
+            24951
+          ],
+          "test_signal_range": [
+            25000,
+            29951
+          ],
+          "training_candidates": 64,
+          "eligible_candidates": 0,
+          "selection": {
+            "status": "NO_TRADE"
+          },
+          "test": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "win_rate_pct": null,
+            "average_net_return_pct": null,
+            "std_error_pct": null,
+            "lower_confidence_bound_net_pct": null,
+            "compounded_return_pct": 0.0,
+            "max_drawdown_pct": 0.0,
+            "profit_factor": null,
+            "round_trip_cost_pct": 0.14
+          },
+          "unresolved_test_windows": 0,
+          "top_training_candidates": [
+            {
+              "target_pct": 0.0075,
+              "stop_pct": 0.01,
+              "horizon_candles": 6,
+              "trades": 372,
+              "wins": 219,
+              "losses": 153,
+              "win_rate_pct": 58.87096774193549,
+              "average_net_return_pct": -0.10975806451612909,
+              "std_error_pct": 0.04470704104254244,
+              "lower_confidence_bound_net_pct": -0.19738386495951227,
+              "unresolved_training_windows": 44
+            },
+            {
+              "target_pct": 0.01,
+              "stop_pct": 0.01,
+              "horizon_candles": 6,
+              "trades": 348,
+              "wins": 181,
+              "losses": 167,
+              "win_rate_pct": 52.01149425287356,
+              "average_net_return_pct": -0.0997701149425288,
+              "std_error_pct": 0.05363935381471985,
+              "lower_confidence_bound_net_pct": -0.20490324841937968,
+              "unresolved_training_windows": 68
+            },
+            {
+              "target_pct": 0.01,
+              "stop_pct": 0.0075,
+              "horizon_candles": 6,
+              "trades": 367,
+              "wins": 162,
+              "losses": 205,
+              "win_rate_pct": 44.141689373297005,
+              "average_net_return_pct": -0.11752043596730245,
+              "std_error_pct": 0.04542196094501389,
+              "lower_confidence_bound_net_pct": -0.20654747941952967,
+              "unresolved_training_windows": 49
+            },
+            {
+              "target_pct": 0.0075,
+              "stop_pct": 0.0075,
+              "horizon_candles": 6,
+              "trades": 387,
+              "wins": 195,
+              "losses": 192,
+              "win_rate_pct": 50.3875968992248,
+              "average_net_return_pct": -0.13418604651162794,
+              "std_error_pct": 0.038172847888509207,
+              "lower_confidence_bound_net_pct": -0.20900482837310597,
+              "unresolved_training_windows": 29
+            },
+            {
+              "target_pct": 0.005,
+              "stop_pct": 0.01,
+              "horizon_candles": 6,
+              "trades": 385,
+              "wins": 257,
+              "losses": 128,
+              "win_rate_pct": 66.75324675324676,
+              "average_net_return_pct": -0.13870129870129874,
+              "std_error_pct": 0.036060891888090446,
+              "lower_confidence_bound_net_pct": -0.209380646801956,
+              "unresolved_training_windows": 31
+            }
+          ],
+          "top_eligible_candidates": []
+        },
+        {
+          "fold": 3,
+          "training_signal_range": [
+            10000,
+            29951
+          ],
+          "test_signal_range": [
+            30000,
+            34951
+          ],
+          "training_candidates": 64,
+          "eligible_candidates": 0,
+          "selection": {
+            "status": "NO_TRADE"
+          },
+          "test": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "win_rate_pct": null,
+            "average_net_return_pct": null,
+            "std_error_pct": null,
+            "lower_confidence_bound_net_pct": null,
+            "compounded_return_pct": 0.0,
+            "max_drawdown_pct": 0.0,
+            "profit_factor": null,
+            "round_trip_cost_pct": 0.14
+          },
+          "unresolved_test_windows": 0,
+          "top_training_candidates": [
+            {
+              "target_pct": 0.0075,
+              "stop_pct": 0.005,
+              "horizon_candles": 24,
+              "trades": 413,
+              "wins": 181,
+              "losses": 232,
+              "win_rate_pct": 43.82566585956417,
+              "average_net_return_pct": -0.09217917675544796,
+              "std_error_pct": 0.03055586856204467,
+              "lower_confidence_bound_net_pct": -0.15206867913705552,
+              "unresolved_training_windows": 3
+            },
+            {
+              "target_pct": 0.0075,
+              "stop_pct": 0.005,
+              "horizon_candles": 48,
+              "trades": 416,
+              "wins": 182,
+              "losses": 234,
+              "win_rate_pct": 43.75,
+              "average_net_return_pct": -0.09312500000000003,
+              "std_error_pct": 0.030439411848370176,
+              "lower_confidence_bound_net_pct": -0.15278624722280557,
+              "unresolved_training_windows": 0
+            },
+            {
+              "target_pct": 0.0075,
+              "stop_pct": 0.005,
+              "horizon_candles": 12,
+              "trades": 409,
+              "wins": 179,
+              "losses": 230,
+              "win_rate_pct": 43.76528117359413,
+              "average_net_return_pct": -0.09293398533007337,
+              "std_error_pct": 0.030700613694230643,
+              "lower_confidence_bound_net_pct": -0.15310718817076543,
+              "unresolved_training_windows": 7
+            },
+            {
+              "target_pct": 0.0075,
+              "stop_pct": 0.005,
+              "horizon_candles": 6,
+              "trades": 390,
+              "wins": 169,
+              "losses": 221,
+              "win_rate_pct": 43.333333333333336,
+              "average_net_return_pct": -0.09833333333333336,
+              "std_error_pct": 0.03140581690735642,
+              "lower_confidence_bound_net_pct": -0.15988873447175195,
+              "unresolved_training_windows": 26
+            },
+            {
+              "target_pct": 0.0075,
+              "stop_pct": 0.0075,
+              "horizon_candles": 12,
+              "trades": 402,
+              "wins": 213,
+              "losses": 189,
+              "win_rate_pct": 52.98507462686567,
+              "average_net_return_pct": -0.09522388059701495,
+              "std_error_pct": 0.037386406478219295,
+              "lower_confidence_bound_net_pct": -0.16850123729432476,
+              "unresolved_training_windows": 14
+            }
+          ],
+          "top_eligible_candidates": []
+        },
+        {
+          "fold": 4,
+          "training_signal_range": [
+            15000,
+            34951
+          ],
+          "test_signal_range": [
+            35000,
+            39951
+          ],
+          "training_candidates": 64,
+          "eligible_candidates": 0,
+          "selection": {
+            "status": "NO_TRADE"
+          },
+          "test": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "win_rate_pct": null,
+            "average_net_return_pct": null,
+            "std_error_pct": null,
+            "lower_confidence_bound_net_pct": null,
+            "compounded_return_pct": 0.0,
+            "max_drawdown_pct": 0.0,
+            "profit_factor": null,
+            "round_trip_cost_pct": 0.14
+          },
+          "unresolved_test_windows": 0,
+          "top_training_candidates": [
+            {
+              "target_pct": 0.0075,
+              "stop_pct": 0.003,
+              "horizon_candles": 48,
+              "trades": 415,
+              "wins": 129,
+              "losses": 286,
+              "win_rate_pct": 31.08433734939759,
+              "average_net_return_pct": -0.11361445783132532,
+              "std_error_pct": 0.023884651204088937,
+              "lower_confidence_bound_net_pct": -0.16042837419133962,
+              "unresolved_training_windows": 1
+            },
+            {
+              "target_pct": 0.0075,
+              "stop_pct": 0.003,
+              "horizon_candles": 24,
+              "trades": 412,
+              "wins": 128,
+              "losses": 284,
+              "win_rate_pct": 31.06796116504854,
+              "average_net_return_pct": -0.1137864077669903,
+              "std_error_pct": 0.023968194866852525,
+              "lower_confidence_bound_net_pct": -0.16076406970602125,
+              "unresolved_training_windows": 4
+            },
+            {
+              "target_pct": 0.005,
+              "stop_pct": 0.003,
+              "horizon_candles": 6,
+              "trades": 375,
+              "wins": 148,
+              "losses": 227,
+              "win_rate_pct": 39.46666666666667,
+              "average_net_return_pct": -0.12426666666666666,
+              "std_error_pct": 0.020219327393305415,
+              "lower_confidence_bound_net_pct": -0.16389654835754527,
+              "unresolved_training_windows": 41
+            },
+            {
+              "target_pct": 0.005,
+              "stop_pct": 0.003,
+              "horizon_candles": 12,
+              "trades": 398,
+              "wins": 155,
+              "losses": 243,
+              "win_rate_pct": 38.94472361809046,
+              "average_net_return_pct": -0.1284422110552764,
+              "std_error_pct": 0.019578555540103355,
+              "lower_confidence_bound_net_pct": -0.16681617991387898,
+              "unresolved_training_windows": 18
+            },
+            {
+              "target_pct": 0.0075,
+              "stop_pct": 0.003,
+              "horizon_candles": 12,
+              "trades": 389,
+              "wins": 119,
+              "losses": 270,
+              "win_rate_pct": 30.59125964010283,
+              "average_net_return_pct": -0.1187917737789203,
+              "std_error_pct": 0.02456287497759688,
+              "lower_confidence_bound_net_pct": -0.1669350087350102,
+              "unresolved_training_windows": 27
+            }
+          ],
+          "top_eligible_candidates": []
+        },
+        {
+          "fold": 5,
+          "training_signal_range": [
+            20000,
+            39951
+          ],
+          "test_signal_range": [
+            40000,
+            44951
+          ],
+          "training_candidates": 64,
+          "eligible_candidates": 0,
+          "selection": {
+            "status": "NO_TRADE"
+          },
+          "test": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "win_rate_pct": null,
+            "average_net_return_pct": null,
+            "std_error_pct": null,
+            "lower_confidence_bound_net_pct": null,
+            "compounded_return_pct": 0.0,
+            "max_drawdown_pct": 0.0,
+            "profit_factor": null,
+            "round_trip_cost_pct": 0.14
+          },
+          "unresolved_test_windows": 0,
+          "top_training_candidates": [
+            {
+              "target_pct": 0.005,
+              "stop_pct": 0.003,
+              "horizon_candles": 48,
+              "trades": 416,
+              "wins": 136,
+              "losses": 280,
+              "win_rate_pct": 32.69230769230769,
+              "average_net_return_pct": -0.17846153846153848,
+              "std_error_pct": 0.01842133404159322,
+              "lower_confidence_bound_net_pct": -0.2145673531830612,
+              "unresolved_training_windows": 0
+            },
+            {
+              "target_pct": 0.005,
+              "stop_pct": 0.003,
+              "horizon_candles": 24,
+              "trades": 411,
+              "wins": 134,
+              "losses": 277,
+              "win_rate_pct": 32.60340632603406,
+              "average_net_return_pct": -0.1791727493917275,
+              "std_error_pct": 0.018520321457645005,
+              "lower_confidence_bound_net_pct": -0.2154725794487117,
+              "unresolved_training_windows": 5
+            },
+            {
+              "target_pct": 0.005,
+              "stop_pct": 0.003,
+              "horizon_candles": 6,
+              "trades": 384,
+              "wins": 125,
+              "losses": 259,
+              "win_rate_pct": 32.55208333333333,
+              "average_net_return_pct": -0.17958333333333334,
+              "std_error_pct": 0.01915421086546598,
+              "lower_confidence_bound_net_pct": -0.21712558662964668,
+              "unresolved_training_windows": 32
+            },
+            {
+              "target_pct": 0.005,
+              "stop_pct": 0.003,
+              "horizon_candles": 12,
+              "trades": 404,
+              "wins": 131,
+              "losses": 273,
+              "win_rate_pct": 32.42574257425743,
+              "average_net_return_pct": -0.18059405940594062,
+              "std_error_pct": 0.018654047150317012,
+              "lower_confidence_bound_net_pct": -0.21715599182056194,
+              "unresolved_training_windows": 12
+            },
+            {
+              "target_pct": 0.01,
+              "stop_pct": 0.003,
+              "horizon_candles": 12,
+              "trades": 399,
+              "wins": 82,
+              "losses": 317,
+              "win_rate_pct": 20.551378446115287,
+              "average_net_return_pct": -0.17283208020050128,
+              "std_error_pct": 0.026330886308522813,
+              "lower_confidence_bound_net_pct": -0.22444061736520599,
+              "unresolved_training_windows": 17
+            }
+          ],
+          "top_eligible_candidates": []
+        },
+        {
+          "fold": 6,
+          "training_signal_range": [
+            25000,
+            44951
+          ],
+          "test_signal_range": [
+            45000,
+            49951
+          ],
+          "training_candidates": 64,
+          "eligible_candidates": 0,
+          "selection": {
+            "status": "NO_TRADE"
+          },
+          "test": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "win_rate_pct": null,
+            "average_net_return_pct": null,
+            "std_error_pct": null,
+            "lower_confidence_bound_net_pct": null,
+            "compounded_return_pct": 0.0,
+            "max_drawdown_pct": 0.0,
+            "profit_factor": null,
+            "round_trip_cost_pct": 0.14
+          },
+          "unresolved_test_windows": 0,
+          "top_training_candidates": [
+            {
+              "target_pct": 0.0075,
+              "stop_pct": 0.003,
+              "horizon_candles": 48,
+              "trades": 415,
+              "wins": 101,
+              "losses": 314,
+              "win_rate_pct": 24.337349397590362,
+              "average_net_return_pct": -0.1844578313253012,
+              "std_error_pct": 0.022144533852829135,
+              "lower_confidence_bound_net_pct": -0.2278611176768463,
+              "unresolved_training_windows": 1
+            },
+            {
+              "target_pct": 0.0075,
+              "stop_pct": 0.003,
+              "horizon_candles": 24,
+              "trades": 413,
+              "wins": 100,
+              "losses": 313,
+              "win_rate_pct": 24.213075060532688,
+              "average_net_return_pct": -0.18576271186440677,
+              "std_error_pct": 0.02215964548495779,
+              "lower_confidence_bound_net_pct": -0.22919561701492402,
+              "unresolved_training_windows": 3
+            },
+            {
+              "target_pct": 0.01,
+              "stop_pct": 0.003,
+              "horizon_candles": 48,
+              "trades": 415,
+              "wins": 82,
+              "losses": 333,
+              "win_rate_pct": 19.759036144578314,
+              "average_net_return_pct": -0.18313253012048192,
+              "std_error_pct": 0.025440411277982886,
+              "lower_confidence_bound_net_pct": -0.23299573622532838,
+              "unresolved_training_windows": 1
+            },
+            {
+              "target_pct": 0.005,
+              "stop_pct": 0.003,
+              "horizon_candles": 48,
+              "trades": 416,
+              "wins": 126,
+              "losses": 290,
+              "win_rate_pct": 30.288461538461537,
+              "average_net_return_pct": -0.19769230769230772,
+              "std_error_pct": 0.01804499971421343,
+              "lower_confidence_bound_net_pct": -0.23306050713216606,
+              "unresolved_training_windows": 0
+            },
+            {
+              "target_pct": 0.0075,
+              "stop_pct": 0.003,
+              "horizon_candles": 12,
+              "trades": 400,
+              "wins": 95,
+              "losses": 305,
+              "win_rate_pct": 23.75,
+              "average_net_return_pct": -0.190625,
+              "std_error_pct": 0.0223694127102166,
+              "lower_confidence_bound_net_pct": -0.23446904891202452,
+              "unresolved_training_windows": 16
+            }
+          ],
+          "top_eligible_candidates": []
+        },
+        {
+          "fold": 7,
+          "training_signal_range": [
+            30000,
+            49951
+          ],
+          "test_signal_range": [
+            50000,
+            54951
+          ],
+          "training_candidates": 64,
+          "eligible_candidates": 0,
+          "selection": {
+            "status": "NO_TRADE"
+          },
+          "test": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "win_rate_pct": null,
+            "average_net_return_pct": null,
+            "std_error_pct": null,
+            "lower_confidence_bound_net_pct": null,
+            "compounded_return_pct": 0.0,
+            "max_drawdown_pct": 0.0,
+            "profit_factor": null,
+            "round_trip_cost_pct": 0.14
+          },
+          "unresolved_test_windows": 0,
+          "top_training_candidates": [
+            {
+              "target_pct": 0.01,
+              "stop_pct": 0.003,
+              "horizon_candles": 48,
+              "trades": 416,
+              "wins": 98,
+              "losses": 318,
+              "win_rate_pct": 23.557692307692307,
+              "average_net_return_pct": -0.13375,
+              "std_error_pct": 0.02708024387692502,
+              "lower_confidence_bound_net_pct": -0.18682727799877305,
+              "unresolved_training_windows": 0
+            },
+            {
+              "target_pct": 0.005,
+              "stop_pct": 0.01,
+              "horizon_candles": 6,
+              "trades": 264,
+              "wins": 182,
+              "losses": 82,
+              "win_rate_pct": 68.93939393939394,
+              "average_net_return_pct": -0.10590909090909095,
+              "std_error_pct": 0.04280081887617462,
+              "lower_confidence_bound_net_pct": -0.1897986959063932,
+              "unresolved_training_windows": 152
+            },
+            {
+              "target_pct": 0.01,
+              "stop_pct": 0.003,
+              "horizon_candles": 24,
+              "trades": 408,
+              "wins": 95,
+              "losses": 313,
+              "win_rate_pct": 23.284313725490197,
+              "average_net_return_pct": -0.13730392156862745,
+              "std_error_pct": 0.027234534464109863,
+              "lower_confidence_bound_net_pct": -0.19068360911828278,
+              "unresolved_training_windows": 8
+            },
+            {
+              "target_pct": 0.0075,
+              "stop_pct": 0.003,
+              "horizon_candles": 24,
+              "trades": 411,
+              "wins": 113,
+              "losses": 298,
+              "win_rate_pct": 27.49391727493917,
+              "average_net_return_pct": -0.1513138686131387,
+              "std_error_pct": 0.023152767073794777,
+              "lower_confidence_bound_net_pct": -0.19669329207777647,
+              "unresolved_training_windows": 5
+            },
+            {
+              "target_pct": 0.0075,
+              "stop_pct": 0.003,
+              "horizon_candles": 48,
+              "trades": 416,
+              "wins": 114,
+              "losses": 302,
+              "win_rate_pct": 27.403846153846157,
+              "average_net_return_pct": -0.15225961538461538,
+              "std_error_pct": 0.022989409552758074,
+              "lower_confidence_bound_net_pct": -0.19731885810802122,
+              "unresolved_training_windows": 0
+            }
+          ],
+          "top_eligible_candidates": []
+        },
+        {
+          "fold": 8,
+          "training_signal_range": [
+            35000,
+            54951
+          ],
+          "test_signal_range": [
+            55000,
+            59951
+          ],
+          "training_candidates": 64,
+          "eligible_candidates": 0,
+          "selection": {
+            "status": "NO_TRADE"
+          },
+          "test": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "win_rate_pct": null,
+            "average_net_return_pct": null,
+            "std_error_pct": null,
+            "lower_confidence_bound_net_pct": null,
+            "compounded_return_pct": 0.0,
+            "max_drawdown_pct": 0.0,
+            "profit_factor": null,
+            "round_trip_cost_pct": 0.14
+          },
+          "unresolved_test_windows": 0,
+          "top_training_candidates": [
+            {
+              "target_pct": 0.01,
+              "stop_pct": 0.003,
+              "horizon_candles": 24,
+              "trades": 412,
+              "wins": 91,
+              "losses": 321,
+              "win_rate_pct": 22.0873786407767,
+              "average_net_return_pct": -0.15286407766990293,
+              "std_error_pct": 0.02660102906451953,
+              "lower_confidence_bound_net_pct": -0.2050020946363612,
+              "unresolved_training_windows": 4
+            },
+            {
+              "target_pct": 0.015,
+              "stop_pct": 0.003,
+              "horizon_candles": 48,
+              "trades": 415,
+              "wins": 69,
+              "losses": 346,
+              "win_rate_pct": 16.626506024096386,
+              "average_net_return_pct": -0.14072289156626508,
+              "std_error_pct": 0.032937211806923904,
+              "lower_confidence_bound_net_pct": -0.20527982670783593,
+              "unresolved_training_windows": 1
+            },
+            {
+              "target_pct": 0.015,
+              "stop_pct": 0.003,
+              "horizon_candles": 24,
+              "trades": 409,
+              "wins": 68,
+              "losses": 341,
+              "win_rate_pct": 16.625916870415647,
+              "average_net_return_pct": -0.14073349633251836,
+              "std_error_pct": 0.03317804267354125,
+              "lower_confidence_bound_net_pct": -0.2057624599726592,
+              "unresolved_training_windows": 7
+            },
+            {
+              "target_pct": 0.01,
+              "stop_pct": 0.003,
+              "horizon_candles": 48,
+              "trades": 416,
+              "wins": 91,
+              "losses": 325,
+              "win_rate_pct": 21.875,
+              "average_net_return_pct": -0.15562499999999999,
+              "std_error_pct": 0.026380823601920823,
+              "lower_confidence_bound_net_pct": -0.2073314142597648,
+              "unresolved_training_windows": 0
+            },
+            {
+              "target_pct": 0.01,
+              "stop_pct": 0.003,
+              "horizon_candles": 12,
+              "trades": 398,
+              "wins": 86,
+              "losses": 312,
+              "win_rate_pct": 21.608040201005025,
+              "average_net_return_pct": -0.15909547738693466,
+              "std_error_pct": 0.026852921946395724,
+              "lower_confidence_bound_net_pct": -0.2117272044018703,
+              "unresolved_training_windows": 18
+            }
+          ],
+          "top_eligible_candidates": []
+        },
+        {
+          "fold": 9,
+          "training_signal_range": [
+            40000,
+            59951
+          ],
+          "test_signal_range": [
+            60000,
+            60527
+          ],
+          "training_candidates": 64,
+          "eligible_candidates": 0,
+          "selection": {
+            "status": "NO_TRADE"
+          },
+          "test": {
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "win_rate_pct": null,
+            "average_net_return_pct": null,
+            "std_error_pct": null,
+            "lower_confidence_bound_net_pct": null,
+            "compounded_return_pct": 0.0,
+            "max_drawdown_pct": 0.0,
+            "profit_factor": null,
+            "round_trip_cost_pct": 0.14
+          },
+          "unresolved_test_windows": 0,
+          "top_training_candidates": [
+            {
+              "target_pct": 0.005,
+              "stop_pct": 0.01,
+              "horizon_candles": 6,
+              "trades": 313,
+              "wins": 222,
+              "losses": 91,
+              "win_rate_pct": 70.92651757188499,
+              "average_net_return_pct": -0.07610223642172528,
+              "std_error_pct": 0.03856264442355691,
+              "lower_confidence_bound_net_pct": -0.15168501949189683,
+              "unresolved_training_windows": 103
+            },
+            {
+              "target_pct": 0.0075,
+              "stop_pct": 0.01,
+              "horizon_candles": 6,
+              "trades": 260,
+              "wins": 159,
+              "losses": 101,
+              "win_rate_pct": 61.15384615384616,
+              "average_net_return_pct": -0.06980769230769238,
+              "std_error_pct": 0.052999780105093174,
+              "lower_confidence_bound_net_pct": -0.173687261313675,
+              "unresolved_training_windows": 156
+            },
+            {
+              "target_pct": 0.005,
+              "stop_pct": 0.0075,
+              "horizon_candles": 6,
+              "trades": 338,
+              "wins": 210,
+              "losses": 128,
+              "win_rate_pct": 62.1301775147929,
+              "average_net_return_pct": -0.11337278106508877,
+              "std_error_pct": 0.0330288151543271,
+              "lower_confidence_bound_net_pct": -0.1781092587675699,
+              "unresolved_training_windows": 78
+            },
+            {
+              "target_pct": 0.005,
+              "stop_pct": 0.01,
+              "horizon_candles": 12,
+              "trades": 366,
+              "wins": 248,
+              "losses": 118,
+              "win_rate_pct": 67.75956284153006,
+              "average_net_return_pct": -0.12360655737704923,
+              "std_error_pct": 0.03669700199495577,
+              "lower_confidence_bound_net_pct": -0.19553268128716256,
+              "unresolved_training_windows": 50
+            },
+            {
+              "target_pct": 0.005,
+              "stop_pct": 0.0075,
+              "horizon_candles": 12,
+              "trades": 380,
+              "wins": 227,
+              "losses": 153,
+              "win_rate_pct": 59.73684210526316,
+              "average_net_return_pct": -0.14328947368421052,
+              "std_error_pct": 0.031489477565038865,
+              "lower_confidence_bound_net_pct": -0.2050088497116867,
+              "unresolved_training_windows": 36
+            }
+          ],
+          "top_eligible_candidates": []
+        }
+      ],
+      "out_of_sample": {
+        "trades": 0,
+        "wins": 0,
+        "losses": 0,
+        "win_rate_pct": null,
+        "average_net_return_pct": null,
+        "std_error_pct": null,
+        "lower_confidence_bound_net_pct": null,
+        "compounded_return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "profit_factor": null,
+        "round_trip_cost_pct": 0.14
+      },
+      "cost_sensitivity": {
+        "0.5x": {
+          "trades": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_rate_pct": null,
+          "average_net_return_pct": null,
+          "std_error_pct": null,
+          "lower_confidence_bound_net_pct": null,
+          "compounded_return_pct": 0.0,
+          "max_drawdown_pct": 0.0,
+          "profit_factor": null,
+          "round_trip_cost_pct": 0.07
+        },
+        "1.0x": {
+          "trades": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_rate_pct": null,
+          "average_net_return_pct": null,
+          "std_error_pct": null,
+          "lower_confidence_bound_net_pct": null,
+          "compounded_return_pct": 0.0,
+          "max_drawdown_pct": 0.0,
+          "profit_factor": null,
+          "round_trip_cost_pct": 0.14
+        },
+        "1.5x": {
+          "trades": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_rate_pct": null,
+          "average_net_return_pct": null,
+          "std_error_pct": null,
+          "lower_confidence_bound_net_pct": null,
+          "compounded_return_pct": 0.0,
+          "max_drawdown_pct": 0.0,
+          "profit_factor": null,
+          "round_trip_cost_pct": 0.21000000000000002
+        },
+        "2.0x": {
+          "trades": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_rate_pct": null,
+          "average_net_return_pct": null,
+          "std_error_pct": null,
+          "lower_confidence_bound_net_pct": null,
+          "compounded_return_pct": 0.0,
+          "max_drawdown_pct": 0.0,
+          "profit_factor": null,
+          "round_trip_cost_pct": 0.28
+        }
+      },
+      "selected_parameter_counts": {
+        "TP=0.005|SL=0.003|H=6": 0,
+        "TP=0.005|SL=0.003|H=12": 0,
+        "TP=0.005|SL=0.003|H=24": 0,
+        "TP=0.005|SL=0.003|H=48": 0,
+        "TP=0.005|SL=0.005|H=6": 0,
+        "TP=0.005|SL=0.005|H=12": 0,
+        "TP=0.005|SL=0.005|H=24": 0,
+        "TP=0.005|SL=0.005|H=48": 0,
+        "TP=0.005|SL=0.0075|H=6": 0,
+        "TP=0.005|SL=0.0075|H=12": 0,
+        "TP=0.005|SL=0.0075|H=24": 0,
+        "TP=0.005|SL=0.0075|H=48": 0,
+        "TP=0.005|SL=0.01|H=6": 0,
+        "TP=0.005|SL=0.01|H=12": 0,
+        "TP=0.005|SL=0.01|H=24": 0,
+        "TP=0.005|SL=0.01|H=48": 0,
+        "TP=0.0075|SL=0.003|H=6": 0,
+        "TP=0.0075|SL=0.003|H=12": 0,
+        "TP=0.0075|SL=0.003|H=24": 0,
+        "TP=0.0075|SL=0.003|H=48": 0,
+        "TP=0.0075|SL=0.005|H=6": 0,
+        "TP=0.0075|SL=0.005|H=12": 0,
+        "TP=0.0075|SL=0.005|H=24": 0,
+        "TP=0.0075|SL=0.005|H=48": 0,
+        "TP=0.0075|SL=0.0075|H=6": 0,
+        "TP=0.0075|SL=0.0075|H=12": 0,
+        "TP=0.0075|SL=0.0075|H=24": 0,
+        "TP=0.0075|SL=0.0075|H=48": 0,
+        "TP=0.0075|SL=0.01|H=6": 0,
+        "TP=0.0075|SL=0.01|H=12": 0,
+        "TP=0.0075|SL=0.01|H=24": 0,
+        "TP=0.0075|SL=0.01|H=48": 0,
+        "TP=0.01|SL=0.003|H=6": 0,
+        "TP=0.01|SL=0.003|H=12": 0,
+        "TP=0.01|SL=0.003|H=24": 0,
+        "TP=0.01|SL=0.003|H=48": 0,
+        "TP=0.01|SL=0.005|H=6": 0,
+        "TP=0.01|SL=0.005|H=12": 0,
+        "TP=0.01|SL=0.005|H=24": 0,
+        "TP=0.01|SL=0.005|H=48": 0,
+        "TP=0.01|SL=0.0075|H=6": 0,
+        "TP=0.01|SL=0.0075|H=12": 0,
+        "TP=0.01|SL=0.0075|H=24": 0,
+        "TP=0.01|SL=0.0075|H=48": 0,
+        "TP=0.01|SL=0.01|H=6": 0,
+        "TP=0.01|SL=0.01|H=12": 0,
+        "TP=0.01|SL=0.01|H=24": 0,
+        "TP=0.01|SL=0.01|H=48": 0,
+        "TP=0.015|SL=0.003|H=6": 0,
+        "TP=0.015|SL=0.003|H=12": 0,
+        "TP=0.015|SL=0.003|H=24": 0,
+        "TP=0.015|SL=0.003|H=48": 0,
+        "TP=0.015|SL=0.005|H=6": 0,
+        "TP=0.015|SL=0.005|H=12": 0,
+        "TP=0.015|SL=0.005|H=24": 0,
+        "TP=0.015|SL=0.005|H=48": 0,
+        "TP=0.015|SL=0.0075|H=6": 0,
+        "TP=0.015|SL=0.0075|H=12": 0,
+        "TP=0.015|SL=0.0075|H=24": 0,
+        "TP=0.015|SL=0.0075|H=48": 0,
+        "TP=0.015|SL=0.01|H=6": 0,
+        "TP=0.015|SL=0.01|H=12": 0,
+        "TP=0.015|SL=0.01|H=24": 0,
+        "TP=0.015|SL=0.01|H=48": 0
+      },
+      "no_trade_folds": 9
+    }
+  }
+}
