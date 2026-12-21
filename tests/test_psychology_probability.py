@@ -27,13 +27,20 @@ def test_psychology_features_are_bounded_and_aligned():
     assert all(x["psychology_label_proxy"] in {"bullish_pressure", "bearish_pressure", "mixed"} for x in features)
 
 
-def test_probability_uses_only_prior_completed_examples():
+def test_probability_uses_only_prior_completed_examples_and_non_overlapping_windows():
     rows = sample_candles(160)
     result = estimate_tp_before_sl_probability(rows, 150, "LONG", horizon=5, min_samples=1)
     assert result["strictly_prior_training_examples"] is True
+    assert result["non_overlapping_outcome_windows"] is True
+    assert result["sample_stride_candles"] == 5
     assert result["resolved_samples"] >= 0
     if result["probability_tp_before_sl"] is not None:
         assert 0 <= result["probability_tp_before_sl"] <= 1
+
+
+def test_probability_rejects_stride_that_would_overlap():
+    with pytest.raises(ValueError, match="sample_stride"):
+        estimate_tp_before_sl_probability(sample_candles(), 100, "LONG", horizon=5, sample_stride=2)
 
 
 def test_probability_rejects_invalid_side():
