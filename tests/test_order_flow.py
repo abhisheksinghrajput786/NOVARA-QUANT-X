@@ -1,3 +1,5 @@
+import pytest
+
 from data_engine.order_flow import analyze_order_flow
 
 
@@ -28,7 +30,7 @@ def test_order_flow_splits_aggressive_buy_and_sell_correctly():
     assert flow["buy_taker_notional"] == 200
     assert flow["sell_taker_notional"] == 100
     assert flow["delta_notional"] == 100
-    assert report["derivatives_context"]["open_interest_change_pct"] == 10
+    assert report["derivatives_context"]["open_interest_change_pct"] == pytest.approx(10)
     assert report["candle_context"]["taker_buy_volume_ratio_if_available"] == 0.6
     assert report["order_placed"] is False
 
