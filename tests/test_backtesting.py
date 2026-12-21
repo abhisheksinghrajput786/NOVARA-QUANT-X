@@ -78,3 +78,42 @@ def test_backtest_outputs_write_summary_and_trades(tmp_path):
         assert next(csv.DictReader(handle))["trade_count"] == "1"
     with trades.open(encoding="utf-8") as handle:
         assert next(csv.DictReader(handle))["side"] == "LONG"
+
+
+
+def test_load_candles_rejects_hourly_gaps_by_default(tmp_path):
+    path = tmp_path / "gap.csv"
+    fields = ["open_time", "open", "high", "low", "close", "volume"]
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        writer.writerow(dict(open_time=0, open=1, high=2, low=0.5, close=1.5, volume=1))
+        writer.writerow(dict(open_time=7_200_000, open=1.5, high=2, low=1, close=1.7, volume=1))
+    with pytest.raises(ValueError, match="1 missing hourly candles"):
+        load_candles_csv(path)
+
+
+def test_load_candles_allows_gaps_only_when_explicitly_requested(tmp_path):
+    path = tmp_path / "gap_allowed.csv"
+    fields = ["open_time", "open", "high", "low", "close", "volume"]
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        writer.writerow(dict(open_time=0, open=1, high=2, low=0.5, close=1.5, volume=1))
+        writer.writerow(dict(open_time=7_200_000, open=1.5, high=2, low=1, close=1.7, volume=1))
+    rows = load_candles_csv(path, allow_gaps=True)
+    from data_engine.backtesting import find_candle_gaps
+    assert len(rows) == 2
+    assert find_candle_gaps(rows)[0]["missing_candles"] == 1
+
+
+def test_load_candles_rejects_non_hour_aligned_timestamp_delta(tmp_path):
+    path = tmp_path / "misaligned.csv"
+    fields = ["open_time", "open", "high", "low", "close", "volume"]
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        writer.writerow(dict(open_time=0, open=1, high=2, low=0.5, close=1.5, volume=1))
+        writer.writerow(dict(open_time=5_400_000, open=1.5, high=2, low=1, close=1.7, volume=1))
+    with pytest.raises(ValueError, match="not on a continuous"):
+        load_candles_csv(path)
