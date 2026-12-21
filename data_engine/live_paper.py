@@ -11,11 +11,15 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from data_engine.historical_data import VALID_INTERVALS, normalize_kline
 from data_engine.risk_controls import assess_trade_risk
 from data_engine.strategy_research import build_targets
+
+
+class TransientMarketDataError(RuntimeError):
+    """A temporary network or exchange response failure that may be retried."""
 
 
 def fetch_latest_klines(
@@ -41,9 +45,15 @@ def fetch_latest_klines(
                 "Binance returned HTTP 451: this network/region cannot access this endpoint. "
                 "Stop here; do not use proxies or geographic restriction bypasses."
             ) from exc
+        if exc.code in (408, 425, 429) or 500 <= exc.code <= 599:
+            raise TransientMarketDataError(
+                f"Binance temporary HTTP {exc.code}; retry is permitted"
+            ) from exc
         raise RuntimeError(f"Binance public klines request failed: HTTP {exc.code}") from exc
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
-        raise RuntimeError(f"Binance public klines request failed: {exc}") from exc
+        raise TransientMarketDataError(
+            f"Binance temporary network/response failure: {exc}"
+        ) from exc
     if not isinstance(payload, list):
         raise RuntimeError("Unexpected Binance klines response")
     rows = [normalize_kline(row) for row in payload]
@@ -51,6 +61,29 @@ def fetch_latest_klines(
     if any(rows[i]["open_time"] >= rows[i + 1]["open_time"] for i in range(len(rows) - 1)):
         raise RuntimeError("Exchange returned duplicate or unordered candle timestamps")
     return rows
+
+
+def fetch_with_retries(
+    symbol: str, interval: str, limit: int, *,
+    attempts: int = 5, base_delay: float = 2.0, max_delay: float = 30.0,
+    sleep: Callable[[float], None] = time.sleep,
+) -> list[dict[str, Any]]:
+    """Retry temporary public-data failures with bounded exponential backoff."""
+    if attempts < 1 or base_delay < 0 or max_delay < base_delay:
+        raise ValueError("invalid retry configuration")
+    for attempt in range(attempts):
+        try:
+            return fetch_latest_klines(symbol, interval, limit)
+        except TransientMarketDataError:
+            if attempt + 1 >= attempts:
+                raise
+            delay = min(max_delay, base_delay * (2 ** attempt))
+            print(
+                f"Temporary market-data connection failure; "
+                f"retry {attempt + 1}/{attempts - 1} in {delay:g}s."
+            )
+            sleep(delay)
+    raise RuntimeError("unreachable retry state")
 
 
 class LivePaperAccount:
@@ -253,7 +286,19 @@ def run_loop(args: argparse.Namespace) -> None:
     print(f"NOVARA live-data paper mode | {symbol} | {args.interval} | {args.strategy}")
     print("Public market data only. No API key, no exchange orders, no live trading.")
     while True:
-        rows = fetch_latest_klines(symbol, args.interval, args.limit)
+        try:
+            rows = fetch_with_retries(
+                symbol, args.interval, args.limit,
+                attempts=args.retry_attempts,
+                base_delay=args.retry_base_delay,
+                max_delay=args.retry_max_delay,
+            )
+        except TransientMarketDataError as exc:
+            # Keep the saved account untouched and retry on the next poll cycle.
+            print(f"Market data still unavailable after retries: {exc}")
+            print(f"Will try again in {args.poll_seconds}s; saved paper state is preserved.")
+            time.sleep(args.poll_seconds)
+            continue
         now_ms = int(time.time() * 1000)
         closed = [row for row in rows if int(row["close_time"]) < now_ms]
         if len(closed) < 50:
@@ -296,6 +341,12 @@ def main() -> None:
     parser.add_argument("--strategy", choices=("sma", "ema", "rsi"), default="ema")
     parser.add_argument("--limit", type=int, default=500)
     parser.add_argument("--poll-seconds", type=int, default=15)
+    parser.add_argument("--retry-attempts", type=int, default=5,
+                        help="attempts per poll cycle for temporary network/HTTP failures")
+    parser.add_argument("--retry-base-delay", type=float, default=2.0,
+                        help="initial retry delay in seconds; doubles after each failure")
+    parser.add_argument("--retry-max-delay", type=float, default=30.0,
+                        help="maximum retry delay in seconds")
     parser.add_argument("--once", action="store_true", help="fetch/process one cycle then exit")
     parser.add_argument("--initial-equity", type=float, default=1000.0)
     parser.add_argument("--fee-bps", type=float, default=5.0)
@@ -312,6 +363,8 @@ def main() -> None:
     args = parser.parse_args()
     if args.poll_seconds < 5:
         parser.error("--poll-seconds must be at least 5 seconds")
+    if args.retry_attempts < 1 or args.retry_base_delay < 0 or args.retry_max_delay < args.retry_base_delay:
+        parser.error("invalid retry settings; attempts >= 1 and max delay >= base delay >= 0 are required")
     if not 50 <= args.limit <= 1500:
         parser.error("--limit must be between 50 and 1500")
     run_loop(args)
