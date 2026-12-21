@@ -103,8 +103,27 @@ def validate(task: dict) -> tuple[str, list[str]]:
               "--target-pct", str(target_pct), "--stop-pct", str(stop_pct),
               "--min-samples", str(min_samples), "--fee-bps", str(fee),
               "--slippage-bps", str(slip)]
+    elif operation == "trade_path_analysis":
+        allowed = common | {"target", "stop", "horizons", "stride"}
+        if set(args) - allowed:
+            raise ValueError("Unknown parameter(s): " + ", ".join(sorted(set(args) - allowed)))
+        target = float(args.get("target", 0.01))
+        stop = float(args.get("stop", 0.005))
+        horizons = args.get("horizons", [6, 12, 24, 48])
+        stride = int(args.get("stride", 24))
+        if not (0.001 <= target <= 0.05 and 0.001 <= stop <= 0.05):
+            raise ValueError("Target/stop must be 0.1%-5%")
+        if not isinstance(horizons, list) or not 1 <= len(horizons) <= 8:
+            raise ValueError("horizons must contain 1..8 values")
+        horizons = [int(x) for x in horizons]
+        if any(x < 1 or x > 240 for x in horizons) or not 1 <= stride <= 240:
+            raise ValueError("Horizons and stride must be 1..240")
+        cmd = base + ["trade_path_analysis.py", "--input", "data/historical/BTCUSDT_1h.csv",
+              "--holdout-size", str(test), "--horizons", ",".join(map(str, horizons)),
+              "--target", str(target), "--stop", str(stop), "--stride", str(stride),
+              "--fee-bps", str(fee), "--slippage-bps", str(slip)]
     else:
-        raise ValueError("Unsupported operation; allowed: edge_discovery, entry_edge_discovery, probability_calibration")
+        raise ValueError("Unsupported operation; allowed: edge_discovery, entry_edge_discovery, probability_calibration, trade_path_analysis")
     return task_id, cmd
 
 
