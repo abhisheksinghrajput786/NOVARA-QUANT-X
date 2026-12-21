@@ -1,0 +1,73 @@
+{
+  "task_id": "btc1h-liquidity-sweep-independent-validation-20261221-01",
+  "status": "completed",
+  "started_at": "2026-12-21T12:05:51.100532+00:00",
+  "completed_at": "2026-12-21T12:05:51.554250+00:00",
+  "execution": "local historical research only",
+  "order_placed": false,
+  "report": {
+    "evaluation": "independent_fixed_liquidity_sweep_short_validation",
+    "selection_or_optimization": "none; rule frozen before validation",
+    "holdout_policy": "last chronological 30% of each available symbol file; no parameter fitting",
+    "cost_scenarios_pct_round_trip": [
+      0.14,
+      0.2,
+      0.3
+    ],
+    "symbols_requested": [
+      "BTCUSDT",
+      "ETHUSDT",
+      "BNBUSDT",
+      "SOLUSDT"
+    ],
+    "symbols_evaluated": [
+      "BTCUSDT"
+    ],
+    "symbols_missing": [
+      "ETHUSDT",
+      "BNBUSDT",
+      "SOLUSDT"
+    ],
+    "reports": [
+      {
+        "symbol": "BTCUSDT",
+        "candles": 60624,
+        "holdout_start_index": 42436,
+        "holdout_fraction": 0.3,
+        "fixed_rule": "20-candle prior-high sweep; close below prior high; close location <= 0.35; SHORT",
+        "horizon_candles": 12,
+        "raw_signal_count": 438,
+        "cost_scenarios": {
+          "0.14": {
+            "trades": 438,
+            "mean_net_return_pct": -0.08939853082303349,
+            "lower_95_ci_pct": -0.2339159605153096,
+            "win_rate_pct": 48.858447488584474,
+            "profit_factor": 0.844876815136767
+          },
+          "0.2": {
+            "trades": 438,
+            "mean_net_return_pct": -0.14939853082303348,
+            "lower_95_ci_pct": -0.29391596051530955,
+            "win_rate_pct": 46.34703196347032,
+            "profit_factor": 0.7542040432506428
+          },
+          "0.3": {
+            "trades": 438,
+            "mean_net_return_pct": -0.24939853082303343,
+            "lower_95_ci_pct": -0.3939159605153095,
+            "win_rate_pct": 42.00913242009132,
+            "profit_factor": 0.6242723603276554
+          }
+        }
+      }
+    ],
+    "limitations": [
+      "This is a historical holdout, not a guarantee of future results.",
+      "Cross-symbol validation is only possible for locally available CSVs.",
+      "Close-based exits simplify execution; funding, order-book depth, impact, gaps and partial fills are excluded.",
+      "The hypothesis was previously observed during BTC research; BTC holdout is not fully pristine.",
+      "No exchange orders or live trading."
+    ]
+  }
+}
