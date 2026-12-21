@@ -237,9 +237,10 @@ python compare_strategies.py --input data/historical/BTCUSDT_1h.csv --symbol BTC
 The default output is `data/research/BTCUSDT_strategy_comparison.csv`; override it with `--output`. The table is sorted by out-of-sample return for readability only. It does not select or activate a live strategy. Use several symbols, longer date ranges, different market regimes, and funding-aware validation before drawing conclusions. No exchange orders or network calls are made by this comparison script.
 
 
-## Stitched walk-forward OOS portfolio
+## Six-candidate stitched walk-forward OOS portfolio
 
-The stitched simulator reruns the walk-forward selection using only each preceding training window, then trades the contiguous out-of-sample periods in one virtual account. Unlike the independent-fold report, it carries equity and any open position across fold boundaries, compounds gains/losses, and liquidates once at the end. It writes a summary, fold report, candle-level equity curve, and trade journal:
+The stitched simulator evaluates all six fixed OHLCV candidates (SMA, EMA, RSI, VWAP+EMA+volume, 20-bar volume breakout, and Bollinger+RSI) on each immediately preceding training window. It selects the eligible candidate with the highest training score (training return minus half the training maximum drawdown), subject to the minimum training trade count. The selected candidate is then used only in the next contiguous OOS fold. All six candidates' training return, drawdown, trade count and score are written into each fold row so the selection can be audited. The OOS simulation remains one continuous virtual account: equity and any open position carry across fold boundaries, gains/losses compound, and the final position is liquidated once at the end.
+
 
 ```bash
 python stitched_walk_forward.py --input data/historical/BTCUSDT_1h.csv --symbol BTCUSDT --train-candles 720 --test-candles 168 --initial-equity 1000 --fee-bps 5 --slippage-bps 2
