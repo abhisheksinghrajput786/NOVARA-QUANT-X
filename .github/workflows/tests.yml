@@ -61,32 +61,36 @@ jobs:
               print(f"Trades: {result['trade_count']}")
           PY
 
-      - name: Smoke-test strategy research on archived BTCUSDT candles
+      - name: Smoke-test cross-market strategy research on archived BTC and ETH candles
         run: |
           python - <<'PY'
           from datetime import datetime, timezone
           from pathlib import Path
           from tempfile import TemporaryDirectory
 
-          from data_engine.strategy_research import research_csv
+          from data_engine.backtesting import load_candles_csv
+          from data_engine.strategy_research import run_research
           from data_engine.binance_archive import download_archive_history
 
           start = datetime(2026, 10, 1, tzinfo=timezone.utc)
           end = datetime(2026, 11, 1, tzinfo=timezone.utc)
           with TemporaryDirectory() as temp_dir:
               root = Path(temp_dir)
-              csv_path = download_archive_history(
-                  "BTCUSDT", "1h", start, end, directory=str(root / "historical")
-              )
-              rows = research_csv(
-                  csv_path, "BTCUSDT", root / "research" / "BTCUSDT.csv",
-                  split_ratio=0.7, initial_equity=1000, fee_bps=5, slippage_bps=2,
-              )
-              if len(rows) != 6:
-                  raise SystemExit(f"Expected 6 strategy/segment rows, got {len(rows)}")
-              print("Strategy research rows:", len(rows))
-              for row in rows:
-                  print(f"{row['strategy']} {row['segment']}: "
-                        f"return={row['return_pct']:.4f}% "
-                        f"maxDD={row['max_drawdown_pct']:.4f}% trades={row['trades']}")
+              all_rows = []
+              for symbol in ("BTCUSDT", "ETHUSDT"):
+                  csv_path = download_archive_history(
+                      symbol, "1h", start, end, directory=str(root / symbol)
+                  )
+                  candles = load_candles_csv(csv_path)
+                  rows = run_research(
+                      candles, split_ratio=0.7, initial_equity=1000,
+                      fee_bps=5, slippage_bps=2,
+                  )
+                  if len(rows) != 6:
+                      raise SystemExit(f"{symbol}: expected 6 rows, got {len(rows)}")
+                  all_rows.extend(rows)
+                  print(f"{symbol}: {len(candles)} candles; strategy rows={len(rows)}")
+              if len(all_rows) != 12:
+                  raise SystemExit("Cross-market research did not produce 12 rows")
+              print("Cross-market archived-data research smoke test passed")
           PY
