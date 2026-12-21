@@ -332,3 +332,16 @@ The analyzer reports:
 - Recent open-interest change and funding context, plus cautious possible explanations such as absorption, position build-up or position closing.
 
 This is a **single REST snapshot**, not a continuously synchronized order book. A real-time order-flow engine requires a WebSocket depth-diff stream plus snapshot synchronization and persistent local-book updates. Visible orders can be cancelled, spoofed, hidden or replenished; a wall is not proof of support/resistance. Open interest does not reveal whether new positions are long or short by itself. Candle explanations are hypotheses from observable signals, not verified causes or guaranteed next-candle predictions. Public endpoint access may fail with HTTP 451 on some networks; the program reports the restriction and does not attempt to bypass it. No API key, private account data or orders are used.
+
+
+## Regime-aware probability calibration (research only)
+
+Run a second chronological calibration that conditions each LONG/SHORT probability estimate on both the signal candle's directional/volatility regime and its psychology-proxy bucket:
+
+```bash
+python regime_probability_calibration.py --input data/historical/BTCUSDT_1h.csv --lookback 8000 --min-samples 100 --fee-bps 5 --slippage-bps 2
+```
+
+The regime label uses EMA slope and close location for BULL/BEAR/SIDEWAYS, plus current rolling volatility compared with the median of strictly prior volatility observations. At each test point, only earlier training examples with the same regime and psychology bucket are counted; each training outcome window ends before the signal. Test signals are spaced by one full horizon. Results include LONG and SHORT overall metrics and separate metrics for each regime, along with skipped-sample counts.
+
+Regime conditioning fragments the training data, so many regimes may have too few observations and be skipped. Do not lower the sample threshold merely to obtain more outputs. Compare this report against the unconditioned calibration across several symbols and untouched time periods. Regime labels are descriptive features, not proof of causal market states. This is research only: no forecast, trade approval, paper execution integration, or live order placement.
