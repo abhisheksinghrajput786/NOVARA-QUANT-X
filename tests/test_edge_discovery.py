@@ -50,6 +50,8 @@ def test_nested_edge_discovery_is_chronological_and_never_places_orders():
             "0.5x", "1.0x", "1.5x", "2.0x"
         }
         for fold in report[side]["folds"]:
+            assert 0 < len(fold["top_training_candidates"]) <= 5
+            assert len(fold["top_eligible_candidates"]) <= 5
             assert fold["test_signal_range"][0] > fold["training_signal_range"][1]
             assert fold["selection"].get("status") == "NO_TRADE" or (
                 fold["selection"]["lower_confidence_bound_net_pct"] > 0
