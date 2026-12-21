@@ -1,0 +1,148 @@
+{
+  "task_id": "btc1h-trade-path-analysis-20261221-01",
+  "status": "completed",
+  "started_at": "2026-12-21T09:27:06.195492+00:00",
+  "completed_at": "2026-12-21T09:27:06.684162+00:00",
+  "execution": "local historical research only",
+  "order_placed": false,
+  "report": {
+    "evaluation": "chronological_holdout_trade_path_analysis",
+    "candles": 60624,
+    "holdout_start_index": 55624,
+    "holdout_size_candles": 5000,
+    "signal_stride_candles": 24,
+    "target_pct": 1.0,
+    "stop_pct": 0.5,
+    "fee_bps_per_side": 5.0,
+    "slippage_bps_per_side": 2.0,
+    "estimated_round_trip_cost_pct": 0.14,
+    "entry_rule": "next candle open after signal timestamp",
+    "excursion_definition": "MFE/MAE from entry fill reference using subsequent candle highs/lows; directional percentages",
+    "same_candle_tie_rule": "stop-first",
+    "forecast": false,
+    "order_placed": false,
+    "sides": {
+      "LONG": {
+        "signals": 207,
+        "horizons": {
+          "6": {
+            "trades": 207,
+            "target_first": 33,
+            "stop_first": 101,
+            "timeout": 73,
+            "target_first_pct": 15.942028985507244,
+            "stop_first_pct": 48.792270531400966,
+            "mean_mfe_pct": 0.6387040094255056,
+            "median_mfe_pct": 0.46125418532599716,
+            "mean_mae_pct": 0.6797668444899312,
+            "median_mae_pct": 0.5085492028607833,
+            "mean_net_return_pct": -0.16784844521589415
+          },
+          "12": {
+            "trades": 207,
+            "target_first": 43,
+            "stop_first": 126,
+            "timeout": 38,
+            "target_first_pct": 20.77294685990338,
+            "stop_first_pct": 60.86956521739131,
+            "mean_mfe_pct": 0.8619663716428139,
+            "median_mfe_pct": 0.7124830592515642,
+            "mean_mae_pct": 1.0539442346998444,
+            "median_mae_pct": 0.7567629285231022,
+            "mean_net_return_pct": -0.20558367485407386
+          },
+          "24": {
+            "trades": 207,
+            "target_first": 58,
+            "stop_first": 139,
+            "timeout": 10,
+            "target_first_pct": 28.019323671497588,
+            "stop_first_pct": 67.14975845410628,
+            "mean_mfe_pct": 1.4353089683327362,
+            "median_mfe_pct": 1.0378030360966657,
+            "mean_mae_pct": 1.694990076249994,
+            "median_mae_pct": 1.1682454700553766,
+            "mean_net_return_pct": -0.17706248449453135
+          },
+          "48": {
+            "trades": 207,
+            "target_first": 62,
+            "stop_first": 144,
+            "timeout": 1,
+            "target_first_pct": 29.951690821256037,
+            "stop_first_pct": 69.56521739130434,
+            "mean_mfe_pct": 2.0716928355345083,
+            "median_mfe_pct": 1.5405648057460006,
+            "mean_mae_pct": 2.4419603838897963,
+            "median_mae_pct": 1.8159053844079538,
+            "mean_net_return_pct": -0.18514200679516854
+          }
+        }
+      },
+      "SHORT": {
+        "signals": 207,
+        "horizons": {
+          "6": {
+            "trades": 207,
+            "target_first": 37,
+            "stop_first": 93,
+            "timeout": 77,
+            "target_first_pct": 17.874396135265698,
+            "stop_first_pct": 44.927536231884055,
+            "mean_mfe_pct": 0.08470888938214374,
+            "median_mfe_pct": 0.05887950517425955,
+            "mean_mae_pct": 0.08604789568472258,
+            "median_mae_pct": 0.0472259810554725,
+            "mean_net_return_pct": -0.11084916953139579
+          },
+          "12": {
+            "trades": 207,
+            "target_first": 52,
+            "stop_first": 117,
+            "timeout": 38,
+            "target_first_pct": 25.120772946859905,
+            "stop_first_pct": 56.52173913043478,
+            "mean_mfe_pct": 0.4234105168897025,
+            "median_mfe_pct": 0.21182190811293572,
+            "mean_mae_pct": 0.30003368205335484,
+            "median_mae_pct": 0.20874676237742593,
+            "mean_net_return_pct": -0.1416586056764346
+          },
+          "24": {
+            "trades": 207,
+            "target_first": 60,
+            "stop_first": 139,
+            "timeout": 8,
+            "target_first_pct": 28.985507246376812,
+            "stop_first_pct": 67.14975845410628,
+            "mean_mfe_pct": 0.9212508048176368,
+            "median_mfe_pct": 0.4823537080345143,
+            "mean_mae_pct": 0.7713234875564627,
+            "median_mae_pct": 0.441369134687553,
+            "mean_net_return_pct": -0.18665961466174388
+          },
+          "48": {
+            "trades": 207,
+            "target_first": 62,
+            "stop_first": 143,
+            "timeout": 2,
+            "target_first_pct": 29.951690821256037,
+            "stop_first_pct": 69.08212560386472,
+            "mean_mfe_pct": 1.5973572395099829,
+            "median_mfe_pct": 1.039800883034857,
+            "mean_mae_pct": 1.3593313432490182,
+            "median_mae_pct": 0.8820690508600456,
+            "mean_net_return_pct": -0.18538229355721053
+          }
+        }
+      }
+    },
+    "limitations": [
+      "Hypothetical entries are sampled at a fixed stride, not generated by a predictive signal.",
+      "OHLC candles cannot reveal the exact intrabar price path; ambiguous same-candle TP/SL hits are stop-first.",
+      "MFE/MAE use candle extremes and may overstate executable fills.",
+      "Funding, market impact, queue position, liquidation and partial fills are excluded.",
+      "This is descriptive research only; it does not establish a tradable edge."
+    ]
+  }
+}
