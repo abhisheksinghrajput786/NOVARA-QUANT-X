@@ -143,4 +143,4 @@ def main():
     print(json.dumps(report,indent=2,allow_nan=False))
 
 
-if ____( "name" )=="__main__": main()
+if __name__ == "__main__": main()
