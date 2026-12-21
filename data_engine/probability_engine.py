@@ -22,28 +22,33 @@ def estimate_tp_before_sl_probability(
     candles: list[dict[str, Any]], signal_index: int, side: str, *,
     target_pct: float = 0.01, stop_pct: float = 0.005,
     horizon: int = 24, lookback: int = 2000, min_samples: int = 30,
+    sample_stride: int | None = None,
 ) -> dict[str, Any]:
-    """Estimate TP-before-SL from prior completed examples with matching coarse context.
+    """Estimate TP-before-SL from prior, non-overlapping historical outcome windows.
 
-    Every training example's full forward horizon ends strictly before signal_index.
-    If TP and SL are both touched in one candle, the conservative label is SL first.
+    Each sampled example's forward outcome window ends strictly before signal_index.
+    By default, entries are spaced one full horizon apart to avoid overlapping labels.
+    Same-candle TP/SL ambiguity is conservatively labelled stop-first.
     """
     side = side.upper()
     if side not in ("LONG", "SHORT"):
         raise ValueError("side must be LONG or SHORT")
     if not (0 < target_pct < 1 and 0 < stop_pct < 1) or horizon < 1 or lookback < 1:
         raise ValueError("invalid target, stop, horizon, or lookback")
+    stride = horizon if sample_stride is None else sample_stride
+    if stride < horizon:
+        raise ValueError("sample_stride must be at least horizon to prevent overlapping outcomes")
     if not 0 <= signal_index < len(candles):
         raise ValueError("signal_index out of range")
     features = build_psychology_features(candles)
     current = features[signal_index]
-    current_bucket = "bull" if current["psychology_score_proxy"] >= 0.25 else "bear" if current["psychology_score_proxy"] <= -0.25 else "mixed"
+    bucket = "bull" if current["psychology_score_proxy"] >= 0.25 else "bear" if current["psychology_score_proxy"] <= -0.25 else "mixed"
     first = max(0, signal_index - lookback)
     successes = total = 0
-    for entry_i in range(first, signal_index - horizon):
+    for entry_i in range(first, signal_index - horizon, stride):
         feature = features[entry_i]
-        bucket = "bull" if feature["psychology_score_proxy"] >= 0.25 else "bear" if feature["psychology_score_proxy"] <= -0.25 else "mixed"
-        if bucket != current_bucket:
+        entry_bucket = "bull" if feature["psychology_score_proxy"] >= 0.25 else "bear" if feature["psychology_score_proxy"] <= -0.25 else "mixed"
+        if entry_bucket != bucket:
             continue
         entry = float(candles[entry_i]["close"])
         if entry <= 0:
@@ -51,7 +56,6 @@ def estimate_tp_before_sl_probability(
         tp = entry * (1 + target_pct if side == "LONG" else 1 - target_pct)
         sl = entry * (1 - stop_pct if side == "LONG" else 1 + stop_pct)
         outcome = None
-        # Strictly historical bars only; conservative stop-first on same-bar ambiguity.
         for bar in candles[entry_i + 1:entry_i + horizon + 1]:
             high, low = float(bar["high"]), float(bar["low"])
             hit_tp = high >= tp if side == "LONG" else low <= tp
@@ -74,10 +78,12 @@ def estimate_tp_before_sl_probability(
         "resolved_samples": total,
         "minimum_samples": min_samples,
         "sufficient_sample": total >= min_samples,
-        "psychology_bucket": current_bucket,
+        "psychology_bucket": bucket,
         "target_pct": target_pct,
         "stop_pct": stop_pct,
         "horizon_candles": horizon,
+        "sample_stride_candles": stride,
+        "non_overlapping_outcome_windows": True,
         "strictly_prior_training_examples": True,
         "same_candle_tie_break": "stop_first",
     }
