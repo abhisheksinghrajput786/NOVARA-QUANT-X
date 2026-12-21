@@ -129,3 +129,13 @@ python research_strategies.py --inputs data/historical/BTCUSDT_1h.csv,data/histo
 ```
 
 The default chronological split is 70% in-sample / 30% out-of-sample. Indicator history is calculated from the full past-only close series, while the out-of-sample simulation starts flat at the split; no future candles are used to form a signal. Results include fees and adverse slippage, assume 1x notional, and write CSVs to `data/research/`. This is a comparison framework, not a parameter optimizer or a recommendation to trade. Funding, liquidation, market impact beyond fixed slippage, and intrabar execution are not modeled. Do not select a strategy based only on in-sample results; require stable out-of-sample performance across multiple symbols and market regimes.
+
+### Cross-market robustness report
+
+Run the fixed-baseline comparison across multiple saved markets:
+
+```bash
+python research_strategies.py --inputs data/historical/BTCUSDT_1h.csv,data/historical/ETHUSDT_1h.csv,data/historical/BNBUSDT_1h.csv,data/historical/SOLUSDT_1h.csv --symbols BTCUSDT,ETHUSDT,BNBUSDT,SOLUSDT
+```
+
+The CLI writes `ALL_MARKETS_strategy_research.csv` and `ROBUSTNESS_summary.csv` under `data/research/`. The summary reports each strategy's positive out-of-sample market share, median out-of-sample return, median drawdown, and trade counts. Its ordering is descriptive only; a positive return on a small set of symbols is not proof of an edge. Use identical date ranges where possible, add more market regimes, and account for funding before any derivatives paper-trading decision. The CI smoke test checks BTCUSDT and ETHUSDT archive data for October 2026; it is a reproducibility check, not broad evidence of strategy quality.
