@@ -1,0 +1,38 @@
+{
+  "task_id": "btc1h-microstructure-entry-timing-20261221-01",
+  "operation": "microstructure_entry_timing",
+  "created_at": "2026-12-21T17:30:00+05:30",
+  "market": "BTCUSDT",
+  "timeframe": "1h",
+  "parameters": {
+    "train_lookback": 20000,
+    "test_size": 5000,
+    "min_train_trades": 40,
+    "fee_bps": 5,
+    "slippage_bps": 2,
+    "stride": 12,
+    "horizon": 12,
+    "lookbacks": [
+      20,
+      50
+    ],
+    "volume_thresholds": [
+      1,
+      1.5,
+      2
+    ],
+    "close_thresholds": [
+      0.6,
+      0.75
+    ],
+    "range_thresholds": [
+      0.5,
+      1
+    ]
+  },
+  "safety": {
+    "research_only": true,
+    "live_trading": false,
+    "place_orders": false
+  }
+}
