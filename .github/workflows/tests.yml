@@ -129,3 +129,44 @@ jobs:
                   raise SystemExit("Regime research report missing or empty")
               print("BTC + ETH regime-conditioned report verified")
           PY
+
+
+      - name: Smoke-test walk-forward research and risk controls
+        run: |
+          python - <<'PY'
+          from datetime import datetime, timezone
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          import subprocess
+          import sys
+
+          from data_engine.binance_archive import download_archive_history
+          from data_engine.risk_controls import assess_trade_risk
+
+          start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+          end = datetime(2026, 11, 1, tzinfo=timezone.utc)
+          with TemporaryDirectory() as temp_dir:
+              root = Path(temp_dir)
+              inputs = []
+              for symbol in ("BTCUSDT", "ETHUSDT"):
+                  path = download_archive_history(
+                      symbol, "1h", start, end, directory=str(root / "historical")
+                  )
+                  inputs.append(str(path))
+              subprocess.run([
+                  sys.executable, "walk_forward_research.py",
+                  "--inputs", ",".join(inputs),
+                  "--symbols", "BTCUSDT,ETHUSDT",
+                  "--train-candles", "120", "--test-candles", "48",
+                  "--output-dir", str(root / "walk_forward"),
+              ], check=True)
+              report = root / "walk_forward" / "WALK_FORWARD_OOS.csv"
+              if not report.is_file() or report.stat().st_size <= 1:
+                  raise SystemExit("Walk-forward OOS report missing or empty")
+              blocked = assess_trade_risk(
+                  equity=1000, price=100, stop_distance_pct=1, daily_loss_pct=2
+              )
+              if blocked["allowed"] or blocked["reason"] != "DAILY_LOSS_LIMIT":
+                  raise SystemExit("Risk guard failed daily loss limit smoke test")
+              print("BTC + ETH walk-forward report and risk guard verified")
+          PY
