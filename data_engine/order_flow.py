@@ -90,6 +90,9 @@ def analyze_order_flow(
     taker_buy_quote = candle.get("taker_buy_quote_volume")
     taker_buy_base = candle.get("taker_buy_base_volume")
     candle_taker_buy_ratio = None
+    prior_volumes = [float(row.get("volume", 0)) for row in candles[:-1][-20:]]
+    avg_prior_volume = sum(prior_volumes) / len(prior_volumes) if prior_volumes else 0.0
+    volume_ratio_vs_prior = volume / avg_prior_volume if avg_prior_volume > 0 else None
     if taker_buy_quote is not None and candle.get("quote_volume") is not None:
         quote_volume = float(candle["quote_volume"])
         candle_taker_buy_ratio = float(taker_buy_quote) / quote_volume if quote_volume else None
@@ -171,6 +174,9 @@ def analyze_order_flow(
             "direction": candle_direction,
             "open": open_price, "high": high, "low": low, "close": close,
             "volume": volume,
+            "average_prior_volume": avg_prior_volume if prior_volumes else None,
+            "volume_ratio_vs_prior": volume_ratio_vs_prior,
+            "number_of_trades": candle.get("number_of_trades"),
             "close_location_in_range": close_location,
             "taker_buy_volume_ratio_if_available": candle_taker_buy_ratio,
         },
