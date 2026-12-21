@@ -152,3 +152,5 @@ python regime_research.py --inputs data/historical/BTCUSDT_1h.csv,data/historica
 ```
 
 The report `data/regime_research/STRATEGY_BY_MARKET_REGIME.csv` compares the fixed SMA, EMA, and RSI baselines within the regimes observed on each symbol. It uses next-open intervals, 1x exposure, and configurable fee/slippage assumptions. It is descriptive research—not an automatic strategy selector, not a prediction, and not proof of an edge. Regime buckets can have very few observations; require larger multi-month, multi-symbol samples and include Futures funding before making any paper-trading decision.
+
+Regime module CI validation is enabled in the Python tests workflow.
