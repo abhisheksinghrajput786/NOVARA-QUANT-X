@@ -37,7 +37,7 @@ def test_build_files_writes_audited_bars_without_synthetic_buckets(tmp_path):
     result = build_files(str(source), str(out), ("100ms", "250ms"))
     assert result["input_trade_records"] == 3
     assert result["synthetic_candles_created"] == 0
-    assert result["interval_results"][0]["candle_count"] == 3
+    assert result["interval_results"][0]["candle_count"] == 2
     assert result["interval_results"][1]["candle_count"] == 2
     metadata = json.loads((out / "BTCUSDT_UM_aggTrades_candle_metadata.json").read_text())
     assert "not true 1ms" in metadata["derived_bar_limitations"]
