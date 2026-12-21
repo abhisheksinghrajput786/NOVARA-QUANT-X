@@ -13,9 +13,14 @@ from data_engine.historical_data import VALID_INTERVALS
 DEFAULT_SYMBOLS = ("BTCUSDT", "ETHUSDT")
 
 
-def parse_csv_list(\n    value: str, *, pattern: str, label: str, uppercase: bool = True\n) -> list[str]:
+def parse_csv_list(
+    value: str, *, pattern: str, label: str, uppercase: bool = True
+) -> list[str]:
     """Parse, validate, and de-duplicate a comma-separated CLI list."""
-    items = [\n        item.strip().upper() if uppercase else item.strip()\n        for item in value.split(",") if item.strip()\n    ]
+    items = [
+        item.strip().upper() if uppercase else item.strip()
+        for item in value.split(",") if item.strip()
+    ]
     if not items:
         raise ValueError(f"at least one {label} is required")
     invalid = [item for item in items if not re.fullmatch(pattern, item)]
@@ -68,7 +73,9 @@ def main() -> None:
 
     try:
         symbols = parse_csv_list(args.symbols, pattern=r"[A-Z0-9]{5,30}", label="symbols")
-        intervals = parse_csv_list(\n            args.intervals, pattern=r"[0-9]+[mhdwM]", label="intervals", uppercase=False\n        )
+        intervals = parse_csv_list(
+            args.intervals, pattern=r"[0-9]+[mhdwM]", label="intervals", uppercase=False
+        )
         unsupported = [item for item in intervals if item not in VALID_INTERVALS]
         if unsupported:
             raise ValueError(f"unsupported intervals: {', '.join(unsupported)}")
