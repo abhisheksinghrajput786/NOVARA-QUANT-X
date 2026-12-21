@@ -29,3 +29,35 @@ jobs:
           print(f"First open_time: {rows[0]['open_time']}")
           print(f"Last open_time: {rows[-1]['open_time']}")
           PY
+          PY
+
+      - name: Smoke-test backtester on real archived BTCUSDT candles
+        run: |
+          python - <<'PY'
+          from datetime import datetime, timezone
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+
+          from data_engine.backtesting import load_candles_csv, run_sma_backtest, write_backtest_outputs
+          from data_engine.binance_archive import download_archive_history
+
+          start = datetime(2026, 10, 1, tzinfo=timezone.utc)
+          end = datetime(2026, 11, 1, tzinfo=timezone.utc)
+          with TemporaryDirectory() as temp_dir:
+              root = Path(temp_dir)
+              csv_path = download_archive_history(
+                  "BTCUSDT", "1h", start, end, directory=str(root / "historical")
+              )
+              candles = load_candles_csv(csv_path)
+              result = run_sma_backtest(
+                  candles, fast_period=20, slow_period=50,
+                  initial_equity=1000, fee_bps=5, slippage_bps=2,
+              )
+              summary, trades = write_backtest_outputs(result, root / "backtests", "BTCUSDT")
+              if result["candles"] != len(candles) or not summary.is_file() or not trades.is_file():
+                  raise SystemExit("Backtest smoke test failed to produce valid outputs")
+              print(f"Backtested {result['candles']} archived BTCUSDT 1h candles")
+              print(f"Return: {result['total_return_pct']:.4f}%")
+              print(f"Max drawdown: {result['max_drawdown_pct']:.4f}%")
+              print(f"Trades: {result['trade_count']}")
+          PY
