@@ -111,7 +111,10 @@ def evaluate_targets(
         cash += gross - exit_fee
         trades.append({"entry_open_time": entry_time, "exit_open_time": timestamp,
                        "side": "LONG" if direction == 1 else "SHORT",
-                       "entry_price": entry, "exit_price": fill, "net_pnl": net})
+                       "entry_price": entry, "exit_price": fill,
+                       "gross_pnl": gross, "entry_fee": entry_fee,
+                       "exit_fee": exit_fee, "total_fees": entry_fee + exit_fee,
+                       "net_pnl": net})
         direction, qty, entry, entry_fee, entry_time = 0, 0.0, 0.0, 0.0, None
 
     def open_pos(target: int, raw: float, timestamp: int) -> None:
@@ -146,8 +149,15 @@ def evaluate_targets(
     wins = sum(t["net_pnl"] > 0 for t in trades)
     gross_wins = sum(t["net_pnl"] for t in trades if t["net_pnl"] > 0)
     gross_losses = abs(sum(t["net_pnl"] for t in trades if t["net_pnl"] < 0))
+    total_gross_pnl = sum(t["gross_pnl"] for t in trades)
+    total_fees = sum(t["total_fees"] for t in trades)
+    gross_profit = sum(t["gross_pnl"] for t in trades if t["gross_pnl"] > 0)
+    gross_loss = abs(sum(t["gross_pnl"] for t in trades if t["gross_pnl"] < 0))
     return {
         "initial_equity": initial_equity, "final_equity": cash,
+        "net_pnl": cash - initial_equity, "total_gross_pnl": total_gross_pnl,
+        "gross_profit": gross_profit, "gross_loss": gross_loss,
+        "total_fees": total_fees,
         "return_pct": (cash / initial_equity - 1) * 100,
         "max_drawdown_pct": max_dd * 100, "trades": len(trades),
         "win_rate_pct": wins / len(trades) * 100 if trades else 0.0,
