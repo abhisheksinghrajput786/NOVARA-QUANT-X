@@ -345,3 +345,16 @@ python regime_probability_calibration.py --input data/historical/BTCUSDT_1h.csv 
 The regime label uses EMA slope and close location for BULL/BEAR/SIDEWAYS, plus current rolling volatility compared with the median of strictly prior volatility observations. At each test point, the calibration uses a transparent fallback hierarchy: (1) same regime and psychology bucket, (2) same regime across psychology buckets, then (3) all prior regimes as an explicitly labelled baseline. Each training outcome window ends before the signal, and test signals are spaced by one full horizon. The report shows how many evaluated signals used each training tier, both overall and by regime. The minimum training-sample threshold applies to every tier.
 
 The global fallback is not a regime-specific estimate; it is a baseline used only when more specific groups are too sparse, and is clearly counted separately. Compare results against unconditioned calibration across several symbols and untouched time periods. Regime labels are descriptive features, not proof of causal market states. Do not lower the sample threshold merely to obtain more outputs. This is research only: no forecast, trade approval, paper execution integration, or live order placement.
+
+
+## UTC-window aggregate trade sampling (research only)
+
+Collect separate historical samples from selected UTC periods instead of repeatedly taking only the first records of a rolling multi-day window. Both timestamps are required together; use ISO-8601 with an explicit timezone (prefer `Z`) or Unix milliseconds. Each run writes a separate CSV and metadata file. Pick a new output directory for every sample because the downloader deliberately refuses to overwrite existing files.
+
+Example for a two-hour UTC window:
+
+```bash
+python download_um_aggtrades.py --symbol BTCUSDT --start-time 2026-12-20T00:00:00Z --end-time 2026-12-20T02:00:00Z --max-records 100000 --out-dir data/trades/samples/2026-12-20_0000_utc
+```
+
+For a later sample, change both UTC timestamps and the output directory. The seven-day maximum applies to each requested window, and `--max-records` is a hard cap: if reached, the downloaded file covers only the beginning of that requested window. Always inspect the CSV's first/last timestamps and record count; do not assume a requested two-hour window was fully covered. Binance aggTrades are compressed aggregate records with millisecond timestamps, not raw individual fills or true microsecond data. No synthetic trades are created and no live orders are placed.
