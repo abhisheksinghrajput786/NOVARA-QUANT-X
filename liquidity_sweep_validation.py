@@ -51,13 +51,16 @@ def main():
     if not 1 <= a.horizon <= 240 or not 0.1 <= a.holdout_fraction <= 0.5:
         raise ValueError("horizon or holdout fraction outside safe limits")
     costs=[0.14,0.20,0.30]
-    reports=[]; missing=[]
+    reports=[]; missing=[]; excluded=[]
     for symbol in [x.strip().upper() for x in a.symbols.split(",") if x.strip()]:
         path=Path(a.data_dir)/(symbol+"_1h.csv")
         if not path.exists():
             missing.append(symbol)
             continue
-        reports.append(evaluate_symbol(path,a.horizon,costs,a.holdout_fraction))
+        try:
+            reports.append(evaluate_symbol(path,a.horizon,costs,a.holdout_fraction))
+        except ValueError as exc:
+            excluded.append({"symbol": symbol, "reason": str(exc)})
     print(json.dumps({
         "evaluation":"independent_fixed_liquidity_sweep_short_validation",
         "selection_or_optimization":"none; rule frozen before validation",
@@ -66,6 +69,7 @@ def main():
         "symbols_requested":[x.strip().upper() for x in a.symbols.split(",") if x.strip()],
         "symbols_evaluated":[x["symbol"] for x in reports],
         "symbols_missing":missing,
+        "symbols_excluded_for_data_quality":excluded,
         "reports":reports,
         "limitations":["This is a historical holdout, not a guarantee of future results.",
           "Cross-symbol validation is only possible for locally available CSVs.",
