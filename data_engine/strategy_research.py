@@ -176,7 +176,7 @@ def run_research(
                 fee_bps=fee_bps, slippage_bps=slippage_bps,
             )
             results.append({"strategy": strategy, "segment": segment,
-                            "candles": end - start - 1, **{
+                            "candles": (end - start if segment == "in_sample" else end - start - 1), **{
                                 key: value for key, value in result.items() if key != "trade_details"
                             }})
     return results
