@@ -207,6 +207,17 @@ def run_walk_forward_edge_discovery(
                     test_records.append(record)
                     oos_records.append(record)
 
+            diagnostic_candidates = sorted(
+                candidate_rows,
+                key=lambda row: (
+                    row["lower_confidence_bound_net_pct"]
+                    if row["lower_confidence_bound_net_pct"] is not None else float("-inf"),
+                    row["average_net_return_pct"]
+                    if row["average_net_return_pct"] is not None else float("-inf"),
+                    row["trades"],
+                ),
+                reverse=True,
+            )
             fold_reports.append({
                 "fold": fold_number,
                 "training_signal_range": [train_start, test_start - max_horizon - 1],
@@ -219,7 +230,10 @@ def run_walk_forward_edge_discovery(
                     max(0, len(test_indices) - len(test_records))
                     if selected is not None else 0
                 ),
-                "top_training_candidates": eligible[:5],
+                # Show the strongest candidates even when none passes the
+                # strict eligibility rule, so NO_TRADE is auditable.
+                "top_training_candidates": diagnostic_candidates[:5],
+                "top_eligible_candidates": eligible[:5],
             })
             test_start = test_end
 
