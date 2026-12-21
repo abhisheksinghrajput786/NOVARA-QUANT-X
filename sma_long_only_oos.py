@@ -61,6 +61,11 @@ def run_fixed_sma_long_only_oos(
             "test_win_rate_pct": result["win_rate_pct"],
             "test_profit_factor": result["profit_factor"],
             "test_final_equity": result["final_equity"],
+            "test_net_pnl": result["net_pnl"],
+            "test_gross_pnl": result["total_gross_pnl"],
+            "test_gross_profit": result["gross_profit"],
+            "test_gross_loss": result["gross_loss"],
+            "test_total_fees": result["total_fees"],
         })
         start = end
     return rows
@@ -100,7 +105,8 @@ def main() -> None:
             f"Fold {row['fold']}: candles={row['test_candles']} "
             f"return={row['test_return_pct']:.3f}% "
             f"maxDD={row['test_max_drawdown_pct']:.3f}% "
-            f"trades={row['test_trades']} PF={row['test_profit_factor']:.3f}"
+            f"trades={row['test_trades']} PF={row['test_profit_factor']:.3f} "
+            f"netPnL={row['test_net_pnl']:.2f} fees={row['test_total_fees']:.2f}"
         )
     print(f"Report: {destination}")
     print("Each fold starts flat and is liquidated at its final close; fold returns are not compounded.")
