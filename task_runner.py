@@ -84,8 +84,27 @@ def validate(task: dict) -> tuple[str, list[str]]:
               "--target", str(target), "--stop", str(stop), "--horizon", str(horizon),
               "--min-train-trades", str(minimum), "--fee-bps", str(fee),
               "--slippage-bps", str(slip)]
+    elif operation == "probability_calibration":
+        allowed = common | {"horizon", "target_pct", "stop_pct", "min_samples"}
+        if set(args) - allowed:
+            raise ValueError("Unknown parameter(s): " + ", ".join(sorted(set(args) - allowed)))
+        horizon = int(args.get("horizon", 6))
+        target_pct = float(args.get("target_pct", 0.01))
+        stop_pct = float(args.get("stop_pct", 0.005))
+        min_samples = int(args.get("min_samples", 100))
+        if horizon not in {1, 3, 6, 12}:
+            raise ValueError("Probability calibration horizon must be 1, 3, 6, or 12 candles")
+        if not (0.001 <= target_pct <= 0.05 and 0.001 <= stop_pct <= 0.05):
+            raise ValueError("Target/stop must be between 0.1% and 5%")
+        if not (10 <= min_samples <= 500):
+            raise ValueError("min_samples must be 10..500")
+        cmd = base + ["regime_probability_calibration.py", "--input", "data/historical/BTCUSDT_1h.csv",
+              "--lookback", str(train), "--horizon", str(horizon),
+              "--target-pct", str(target_pct), "--stop-pct", str(stop_pct),
+              "--min-samples", str(min_samples), "--fee-bps", str(fee),
+              "--slippage-bps", str(slip)]
     else:
-        raise ValueError("Unsupported operation; allowed: edge_discovery, entry_edge_discovery")
+        raise ValueError("Unsupported operation; allowed: edge_discovery, entry_edge_discovery, probability_calibration")
     return task_id, cmd
 
 
