@@ -139,3 +139,16 @@ python research_strategies.py --inputs data/historical/BTCUSDT_1h.csv,data/histo
 ```
 
 The CLI writes `ALL_MARKETS_strategy_research.csv` and `ROBUSTNESS_summary.csv` under `data/research/`. The summary reports each strategy's positive out-of-sample market share, median out-of-sample return, median drawdown, and trade counts. Its ordering is descriptive only; a positive return on a small set of symbols is not proof of an edge. Use identical date ranges where possible, add more market regimes, and account for funding before any derivatives paper-trading decision. The CI smoke test checks BTCUSDT and ETHUSDT archive data for October 2026; it is a reproducibility check, not broad evidence of strategy quality.
+
+
+## Market regime detection and conditional strategy diagnostics
+
+Classify each completed candle into a directional regime (BULL, BEAR, SIDEWAYS, or UNKNOWN) and a volatility bucket (HIGH_VOL, LOW_VOL, or UNKNOWN). Direction uses the EMA slope and the close relative to EMA; volatility uses rolling return volatility compared with the median of **prior** volatility observations only. No future candles are used to label a regime.
+
+Run the diagnostics across archived markets:
+
+```bash
+python regime_research.py --inputs data/historical/BTCUSDT_1h.csv,data/historical/ETHUSDT_1h.csv --symbols BTCUSDT,ETHUSDT
+```
+
+The report `data/regime_research/STRATEGY_BY_MARKET_REGIME.csv` compares the fixed SMA, EMA, and RSI baselines within the regimes observed on each symbol. It uses next-open intervals, 1x exposure, and configurable fee/slippage assumptions. It is descriptive research—not an automatic strategy selector, not a prediction, and not proof of an edge. Regime buckets can have very few observations; require larger multi-month, multi-symbol samples and include Futures funding before making any paper-trading decision.
