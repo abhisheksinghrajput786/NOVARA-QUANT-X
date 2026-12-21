@@ -56,3 +56,34 @@ def test_live_paper_rejects_changed_saved_configuration(tmp_path):
         assert "config differs" in str(exc)
     else:
         raise AssertionError("expected config mismatch")
+
+def test_fetch_latest_klines_parses_public_response(monkeypatch):
+    import json
+    from data_engine.live_paper import fetch_latest_klines
+
+    raw = [[60000, "10", "11", "9", "10.5", "100", 119999,
+            "1050", 20, "50", "525", "0"]]
+    class Response:
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+        def read(self):
+            return json.dumps(raw).encode()
+    monkeypatch.setattr("urllib.request.urlopen", lambda *a, **k: Response())
+    rows = fetch_latest_klines("BTCUSDT", "1m", 100)
+    assert rows[0]["open_time"] == 60000
+    assert rows[0]["close"] == "10.5"
+
+
+def test_fetch_latest_klines_surfaces_http_451_without_bypass(monkeypatch):
+    import urllib.error
+    import pytest
+    from data_engine.live_paper import fetch_latest_klines
+
+    def denied(*args, **kwargs):
+        raise urllib.error.HTTPError("https://fapi.binance.com", 451, "Unavailable",
+                                     hdrs=None, fp=None)
+    monkeypatch.setattr("urllib.request.urlopen", denied)
+    with pytest.raises(RuntimeError, match="HTTP 451"):
+        fetch_latest_klines("BTCUSDT", "1m", 100)
