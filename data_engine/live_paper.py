@@ -90,7 +90,7 @@ class LivePaperAccount:
                 "quantity": 0.0, "entry_price": 0.0, "entry_fee": 0.0,
                 "entry_time": None, "peak_equity": initial_equity,
                 "day_key": None, "day_start_equity": initial_equity,
-                "consecutive_losses": 0, "last_signal_open_time": None,
+                "consecutive_losses": 0, "last_signal_open_time": None, "missed_signals": 0,
                 "blocked_entries": 0, "risk_checks": 0, "trades": [],
                 "equity_curve": [],
             }
@@ -127,9 +127,26 @@ class LivePaperAccount:
         s.update({"direction": 0, "quantity": 0.0, "entry_price": 0.0,
                   "entry_fee": 0.0, "entry_time": None})
 
+    def mark_to_market(self, price: float, timestamp_ms: int) -> float:
+        """Mark the virtual account at the latest observed market price."""
+        if not math.isfinite(price) or price <= 0:
+            raise ValueError("mark price must be finite and positive")
+        s = self.state
+        day_key = datetime.fromtimestamp(timestamp_ms / 1000, tz=timezone.utc).date().isoformat()
+        equity_before_mark = self._equity(price)
+        if day_key != s["day_key"]:
+            s["day_key"] = day_key
+            s["day_start_equity"] = equity_before_mark
+        equity = self._equity(price)
+        s["peak_equity"] = max(s["peak_equity"], equity)
+        s["equity_curve"].append({"timestamp_ms": timestamp_ms, "equity": equity, "mark_price": price})
+        self.save()
+        return equity
+
     def process_signal(
         self, history: list[dict[str, Any]], signal_index: int,
         execution_candle: dict[str, Any], strategy: str,
+        *, observed_time_ms: int | None = None,
     ) -> bool:
         """Process one completed signal candle and its following candle's open."""
         s, cfg = self.state, self.config
@@ -146,12 +163,11 @@ class LivePaperAccount:
             self.save()
             return False
 
-        timestamp = int(execution_candle["open_time"])
-        price = float(execution_candle["open"])
-        day_key = datetime.fromtimestamp(timestamp / 1000, tz=timezone.utc).date().isoformat()
-        if day_key != s["day_key"]:
-            s["day_key"] = day_key
-            s["day_start_equity"] = self._equity(price)
+        # The current candle's close field is the latest traded price observed
+        # by this poll, not a future candle-open fill.
+        timestamp = int(observed_time_ms if observed_time_ms is not None else execution_candle["open_time"])
+        price = float(execution_candle["close"])
+        self.mark_to_market(price, timestamp)
         equity = self._equity(price)
         s["peak_equity"] = max(s["peak_equity"], equity)
         daily_loss = max(0.0, (s["day_start_equity"] - equity) / s["day_start_equity"] * 100) if s["day_start_equity"] > 0 else 0.0
@@ -188,11 +204,7 @@ class LivePaperAccount:
                 else:
                     s["blocked_entries"] += 1
 
-        mark = float(execution_candle["close"])
-        marked = self._equity(mark)
-        s["peak_equity"] = max(s["peak_equity"], marked)
-        s["equity_curve"].append({"open_time": timestamp, "equity": marked})
-        self.save()
+        self.mark_to_market(price, timestamp)
         return True
 
     def export_reports(self, output_dir: str | Path, symbol: str) -> tuple[Path, Path, Path]:
@@ -209,6 +221,7 @@ class LivePaperAccount:
             "open_position": "LONG" if s["direction"] == 1 else "SHORT" if s["direction"] == -1 else "FLAT",
             "open_quantity": s["quantity"], "closed_trades": len(s["trades"]),
             "blocked_entries": s["blocked_entries"], "risk_checks": s["risk_checks"],
+            "missed_signals": s["missed_signals"],
             "funding_included": False, "stop_orders_simulated": False,
             "live_orders_enabled": False, "last_signal_open_time": s["last_signal_open_time"],
         }, indent=2), encoding="utf-8")
@@ -219,7 +232,7 @@ class LivePaperAccount:
             writer.writeheader()
             writer.writerows(s["trades"])
         with equity.open("w", newline="", encoding="utf-8") as handle:
-            writer = csv.DictWriter(handle, fieldnames=["open_time", "equity"])
+            writer = csv.DictWriter(handle, fieldnames=["timestamp_ms", "equity", "mark_price"])
             writer.writeheader()
             writer.writerows(s["equity_curve"])
         return summary, trades, equity
@@ -245,29 +258,31 @@ def run_loop(args: argparse.Namespace) -> None:
         closed = [row for row in rows if int(row["close_time"]) < now_ms]
         if len(closed) < 50:
             raise RuntimeError("Not enough completed candles to warm up the selected indicators")
-        last_done = account.state["last_signal_open_time"]
-        if last_done is None:
-            account.state["last_signal_open_time"] = int(closed[-1]["open_time"])
-            account.save()
-            print("Initialized indicator history; waiting for the next completed candle.")
+        latest_price = float(rows[-1]["close"])
+        if int(rows[-1]["close_time"]) < now_ms:
+            print("Waiting for the next forming candle so a current observed price is available.")
         else:
-            if int(closed[0]["open_time"]) > int(last_done):
-                raise RuntimeError(
-                    "Live data gap exceeds the fetched lookback. Stopped safely; inspect connectivity "
-                    "and start a fresh state file only if you accept resetting the paper account."
-                )
-            for index in range(len(rows) - 1):
-                signal = rows[index]
-                execution = rows[index + 1]
-                if int(signal["close_time"]) >= now_ms:
-                    continue
-                if int(signal["open_time"]) <= int(account.state["last_signal_open_time"]):
-                    continue
-                account.process_signal(rows, index, execution, args.strategy)
-                print(
-                    f"Processed candle {signal['open_time']} | "
-                    f"virtual equity {account._equity(float(execution['close'])):.4f}"
-                )
+            last_done = account.state["last_signal_open_time"]
+            if last_done is None:
+                account.state["last_signal_open_time"] = int(closed[-1]["open_time"])
+                account.save()
+                print("Initialized indicator history; waiting for the next completed candle.")
+            else:
+                new_signals = [row for row in closed if int(row["open_time"]) > int(last_done)]
+                if new_signals:
+                    # Do not pretend missed signals filled at old candle opens.
+                    # Process only the newest signal at the current observed price.
+                    account.state["missed_signals"] += max(0, len(new_signals) - 1)
+                    account.process_signal(
+                        closed, len(closed) - 1, rows[-1], args.strategy,
+                        observed_time_ms=now_ms,
+                    )
+                    print(
+                        f"Processed completed signal {closed[-1]['open_time']} at observed price "
+                        f"{latest_price:.8f}; skipped missed signals: "
+                        f"{account.state['missed_signals']}"
+                    )
+            account.mark_to_market(latest_price, now_ms)
         account.export_reports(args.output_dir, symbol)
         if args.once:
             return
