@@ -1,0 +1,183 @@
+{
+  "task_id": "btc1h-microstructure-entry-timing-20261221-01",
+  "status": "completed",
+  "started_at": "2026-12-21T11:56:39.684249+00:00",
+  "completed_at": "2026-12-21T11:56:41.352498+00:00",
+  "execution": "local historical research only",
+  "order_placed": false,
+  "report": {
+    "evaluation": "volume_price_action_entry_timing_walk_forward",
+    "candles": 60624,
+    "train_lookback": 20000,
+    "test_size": 5000,
+    "minimum_training_trades": 40,
+    "signal_stride_candles": 12,
+    "holding_horizon_candles": 12,
+    "breakout_lookbacks": [
+      20,
+      50
+    ],
+    "volume_ratio_thresholds": [
+      1.0,
+      1.5,
+      2.0
+    ],
+    "close_location_thresholds": [
+      0.6,
+      0.75
+    ],
+    "range_atr_thresholds": [
+      0.5,
+      1.0
+    ],
+    "atr_period": 14,
+    "volume_baseline": "mean of prior 20 completed candles",
+    "entry": "next candle open after completed signal candle",
+    "cost_model": {
+      "fee_bps_per_side": 5.0,
+      "slippage_bps_per_side": 2.0,
+      "round_trip_pct": 0.14
+    },
+    "selection_rule": "Training mean net return 95% normal-approximation lower bound must be > 0 and sample >= minimum.",
+    "folds": [
+      {
+        "fold": 1,
+        "training_range": [
+          0,
+          19999
+        ],
+        "test_range": [
+          20000,
+          24999
+        ],
+        "status": "NO_TRADE",
+        "selected_config_count": 0,
+        "selected": []
+      },
+      {
+        "fold": 2,
+        "training_range": [
+          5000,
+          24999
+        ],
+        "test_range": [
+          25000,
+          29999
+        ],
+        "status": "NO_TRADE",
+        "selected_config_count": 0,
+        "selected": []
+      },
+      {
+        "fold": 3,
+        "training_range": [
+          10000,
+          29999
+        ],
+        "test_range": [
+          30000,
+          34999
+        ],
+        "status": "NO_TRADE",
+        "selected_config_count": 0,
+        "selected": []
+      },
+      {
+        "fold": 4,
+        "training_range": [
+          15000,
+          34999
+        ],
+        "test_range": [
+          35000,
+          39999
+        ],
+        "status": "NO_TRADE",
+        "selected_config_count": 0,
+        "selected": []
+      },
+      {
+        "fold": 5,
+        "training_range": [
+          20000,
+          39999
+        ],
+        "test_range": [
+          40000,
+          44999
+        ],
+        "status": "NO_TRADE",
+        "selected_config_count": 0,
+        "selected": []
+      },
+      {
+        "fold": 6,
+        "training_range": [
+          25000,
+          44999
+        ],
+        "test_range": [
+          45000,
+          49999
+        ],
+        "status": "NO_TRADE",
+        "selected_config_count": 0,
+        "selected": []
+      },
+      {
+        "fold": 7,
+        "training_range": [
+          30000,
+          49999
+        ],
+        "test_range": [
+          50000,
+          54999
+        ],
+        "status": "NO_TRADE",
+        "selected_config_count": 0,
+        "selected": []
+      },
+      {
+        "fold": 8,
+        "training_range": [
+          35000,
+          54999
+        ],
+        "test_range": [
+          55000,
+          59999
+        ],
+        "status": "NO_TRADE",
+        "selected_config_count": 0,
+        "selected": []
+      },
+      {
+        "fold": 9,
+        "training_range": [
+          40000,
+          59999
+        ],
+        "test_range": [
+          60000,
+          60610
+        ],
+        "status": "NO_TRADE",
+        "selected_config_count": 0,
+        "selected": []
+      }
+    ],
+    "fold_count": 9,
+    "no_trade_folds": 9,
+    "selected_config_count": 0,
+    "oos_trade_count": 0,
+    "limitations": [
+      "Signals use completed candle data only; execution is next candle open.",
+      "Fixed-stride sampling means this is not a continuous execution simulation.",
+      "OHLC extremes do not reveal intrabar path or executable liquidity.",
+      "Funding, market impact, queue position and partial fills are excluded.",
+      "Many candidate comparisons create selection bias despite chronological folds.",
+      "No forecast or order placement; positive historical results require independent confirmation."
+    ]
+  }
+}
