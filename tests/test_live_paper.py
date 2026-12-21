@@ -1,0 +1,58 @@
+import json
+
+from data_engine.live_paper import LivePaperAccount
+
+
+def candles_from_prices(prices, start=0):
+    return [
+        {"open_time": (start + i) * 60000, "close_time": (start + i + 1) * 60000 - 1,
+         "open": p, "high": p + 1, "low": p - 1, "close": p, "volume": 10}
+        for i, p in enumerate(prices)
+    ]
+
+
+def test_live_paper_account_processes_signal_and_persists(tmp_path):
+    history = candles_from_prices([100 + i for i in range(40)])
+    execution = {"open_time": 40 * 60000, "open": 140, "close": 141}
+    account = LivePaperAccount(tmp_path / "state.json")
+    assert account.process_signal(history, len(history) - 1, execution, "ema") is True
+    assert account.state["direction"] == 1
+    assert account.state["quantity"] > 0
+    assert account.state["last_signal_open_time"] == history[-1]["open_time"]
+    reloaded = LivePaperAccount(tmp_path / "state.json")
+    assert reloaded.state["direction"] == 1
+    assert reloaded.state["quantity"] == account.state["quantity"]
+
+
+def test_live_paper_ignores_duplicate_signal_and_exports(tmp_path):
+    history = candles_from_prices([100 + i for i in range(40)])
+    execution = {"open_time": 40 * 60000, "open": 140, "close": 141}
+    account = LivePaperAccount(tmp_path / "state.json")
+    assert account.process_signal(history, 39, execution, "ema") is True
+    assert account.process_signal(history, 39, execution, "ema") is False
+    paths = account.export_reports(tmp_path / "reports", "BTCUSDT")
+    assert all(path.is_file() for path in paths)
+    status = json.loads(paths[0].read_text())
+    assert status["live_orders_enabled"] is False
+    assert status["funding_included"] is False
+
+
+def test_live_paper_blocks_after_consecutive_loss_limit(tmp_path):
+    history = candles_from_prices([100 + i for i in range(40)])
+    account = LivePaperAccount(tmp_path / "state.json", max_consecutive_losses=1)
+    account.state["consecutive_losses"] = 1
+    execution = {"open_time": 40 * 60000, "open": 140, "close": 141}
+    account.process_signal(history, 39, execution, "ema")
+    assert account.state["direction"] == 0
+    assert account.state["blocked_entries"] == 1
+
+
+def test_live_paper_rejects_changed_saved_configuration(tmp_path):
+    path = tmp_path / "state.json"
+    LivePaperAccount(path)
+    try:
+        LivePaperAccount(path, initial_equity=2000)
+    except RuntimeError as exc:
+        assert "config differs" in str(exc)
+    else:
+        raise AssertionError("expected config mismatch")
