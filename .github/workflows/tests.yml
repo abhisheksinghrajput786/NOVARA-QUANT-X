@@ -29,7 +29,6 @@ jobs:
           print(f"First open_time: {rows[0]['open_time']}")
           print(f"Last open_time: {rows[-1]['open_time']}")
           PY
-          PY
 
       - name: Smoke-test backtester on real archived BTCUSDT candles
         run: |
