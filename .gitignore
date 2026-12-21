@@ -232,3 +232,6 @@ data/backtests/*
 
 # Generated strategy research reports (keep results out of Git)
 data/research/*
+
+# Generated offline paper-trading reports (keep results out of Git)
+data/paper_trading/*
