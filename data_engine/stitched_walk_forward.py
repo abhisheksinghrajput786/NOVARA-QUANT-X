@@ -119,6 +119,8 @@ def run_stitched_walk_forward(
         close_position(float(last["close"]), int(last["open_time"]))
         equity_curve[-1]["equity"] = cash
         equity_curve[-1]["event"] = "FINAL_LIQUIDATION"
+    else:
+        equity_curve[-1]["event"] = "FINAL_OOS_CLOSE"
 
     peak = initial_equity
     max_drawdown = 0.0
