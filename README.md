@@ -169,3 +169,18 @@ Each test fold selects among the fixed SMA, EMA, and RSI baselines using only th
 The pre-trade risk gate is available as `data_engine.risk_controls.assess_trade_risk`. It estimates position quantity from a supplied stop distance and risk budget, caps notional exposure (default 1x equity), and blocks when daily loss, peak-to-equity drawdown, or consecutive-loss limits are reached. It requires the caller to maintain accurate equity, daily loss, drawdown, and loss-streak state. This is a pure decision helper—not a stop-loss execution system, persistent circuit breaker, or exchange order integration.
 
 Default example limits are 0.5% equity risk per trade, 2% daily loss, 10% drawdown, 3 consecutive losses, and 1x maximum notional. These are conservative software defaults for testing only, not personalized investment guidance. Fees, slippage, Futures funding, gaps, and execution failures can cause actual losses to exceed a planned stop risk. No live trading is enabled.
+
+
+## Historical paper-trading simulator (offline only)
+
+Run a historical replay after downloading candles:
+
+```bash
+python paper_trade.py --input data/historical/BTCUSDT_1h.csv --symbol BTCUSDT --strategy sma --initial-equity 1000
+```
+
+Choose `sma`, `ema`, or `rsi`. Signals are formed from completed candle closes and simulated at the next candle open. The simulator tracks virtual equity, fees, adverse slippage, trade journal, equity curve, peak drawdown, UTC-day loss, consecutive losing trades, and risk-gated entries. Default exposure is capped at 1x equity.
+
+Three CSV outputs are written under `data/paper_trading/`: summary, trades, and equity curve. These generated files are excluded from Git. This is a **historical replay**, not a live market paper account or live data stream. No Binance API key, exchange connection, or real order is used.
+
+Important limitations: funding is excluded (no funding-rate series is supplied); `--stop-distance-pct` is a position-sizing assumption only and does not create or execute a stop order; fills are simplified next-open estimates with fixed slippage; gaps, partial fills, order-book depth, liquidation, and market impact are not modeled. A risk gate cannot guarantee the realized loss stays within its planned risk budget. Compare multiple symbols and unseen time periods before drawing conclusions. This is not evidence of profitability.
