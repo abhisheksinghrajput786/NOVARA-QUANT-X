@@ -4,7 +4,7 @@
 Binance USD-M aggTrades are compressed (same-price/same-taking-side fills may
 be combined over a 100ms window) and their REST timestamps have millisecond
 precision. Output bars are exploratory only, not raw-trade or HFT execution
-candles. No missing buckets are synthesized.
+candles. No missing buckets are synthesized; continuous segments are labelled.
 """
 from __future__ import annotations
 
@@ -78,6 +78,11 @@ def build_files(input_path, out_dir, intervals):
         "derived_bar_limitations": (
             "Exploratory bars only; not raw individual trades, not true 1ms "
             "market data, and not evidence of executable sub-second fills."
+        ),
+        "segment_handling": (
+            "Observed bars include continuous_segment_id and segment_index. "
+            "A new segment starts after every missing bucket; downstream "
+            "indicators, features, signals and trades must reset at boundaries."
         ),
         "synthetic_candles_created": 0,
         "interval_results": outputs,
