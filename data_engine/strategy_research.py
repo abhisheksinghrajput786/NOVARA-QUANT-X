@@ -85,7 +85,7 @@ def build_targets(closes: list[float], strategy: str) -> list[int | None]:
 
 def evaluate_targets(
     candles: list[dict[str, Any]], targets: list[int | None], *,
-    start_index: int, initial_equity: float, fee_bps: float, slippage_bps: float,
+    start_index: int, end_index: int, initial_equity: float, fee_bps: float, slippage_bps: float,
 ) -> dict[str, Any]:
     """Evaluate a segment; position changes fill at next open after a close signal."""
     if len(candles) != len(targets):
@@ -123,7 +123,7 @@ def evaluate_targets(
         cash -= entry_fee
         entry_time = timestamp
 
-    for i in range(start_index + 1, len(candles)):
+    for i in range(start_index + 1, end_index):
         target = targets[i - 1]
         if target is None:
             target = direction
@@ -136,7 +136,7 @@ def evaluate_targets(
         equity = cash + (qty * (mark - entry) * direction if direction else 0.0)
         curve.append({"open_time": candles[i]["open_time"], "equity": equity})
     if direction:
-        close(float(candles[-1]["close"]), int(candles[-1]["open_time"]))
+        close(float(candles[end_index - 1]["close"]), int(candles[end_index - 1]["open_time"]))
         curve[-1]["equity"] = cash
 
     peak, max_dd = initial_equity, 0.0
@@ -176,7 +176,7 @@ def run_research(
                 fee_bps=fee_bps, slippage_bps=slippage_bps,
             )
             results.append({"strategy": strategy, "segment": segment,
-                            "candles": len(candles) - start, **{
+                            "candles": end - start - 1, **{
                                 key: value for key, value in result.items() if key != "trade_details"
                             }})
     return results
