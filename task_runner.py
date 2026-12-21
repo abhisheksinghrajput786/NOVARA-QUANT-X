@@ -122,8 +122,30 @@ def validate(task: dict) -> tuple[str, list[str]]:
               "--holdout-size", str(test), "--horizons", ",".join(map(str, horizons)),
               "--target", str(target), "--stop", str(stop), "--stride", str(stride),
               "--fee-bps", str(fee), "--slippage-bps", str(slip)]
+    elif operation == "dynamic_atr_walk_forward":
+        allowed = common | {"stride", "horizon", "tp_multipliers", "sl_multipliers"}
+        if set(args) - allowed:
+            raise ValueError("Unknown parameter(s): " + ", ".join(sorted(set(args) - allowed)))
+        stride = int(args.get("stride", 12))
+        horizon = int(args.get("horizon", 24))
+        tps = args.get("tp_multipliers", [1.0, 1.5, 2.0])
+        sls = args.get("sl_multipliers", [0.75, 1.0, 1.25])
+        if not 1 <= stride <= 240 or not 1 <= horizon <= 240:
+            raise ValueError("stride/horizon must be 1..240")
+        if not isinstance(tps, list) or not 1 <= len(tps) <= 5 or not isinstance(sls, list) or not 1 <= len(sls) <= 5:
+            raise ValueError("ATR multiplier lists must contain 1..5 values")
+        tps = [float(x) for x in tps]
+        sls = [float(x) for x in sls]
+        if any(not 0.25 <= x <= 5 for x in tps + sls):
+            raise ValueError("ATR multipliers must be 0.25..5")
+        cmd = base + ["dynamic_atr_walk_forward.py", "--input", "data/historical/BTCUSDT_1h.csv",
+              "--train-lookback", str(train), "--test-size", str(test),
+              "--min-train-trades", str(minimum), "--stride", str(stride),
+              "--horizon", str(horizon), "--tp-multipliers", ",".join(map(str, tps)),
+              "--sl-multipliers", ",".join(map(str, sls)), "--fee-bps", str(fee),
+              "--slippage-bps", str(slip)]
     else:
-        raise ValueError("Unsupported operation; allowed: edge_discovery, entry_edge_discovery, probability_calibration, trade_path_analysis")
+        raise ValueError("Unsupported operation; allowed: edge_discovery, entry_edge_discovery, probability_calibration, trade_path_analysis, dynamic_atr_walk_forward")
     return task_id, cmd
 
 
