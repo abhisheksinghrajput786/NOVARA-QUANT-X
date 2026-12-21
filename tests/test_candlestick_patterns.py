@@ -15,7 +15,7 @@ def test_detects_doji():
 def test_detects_hammer_and_shooting_star():
     result = detect_candlestick_patterns([
         c(10, 10.5, 7, 10.4),
-        c(10, 13, 9.5, 10.1),
+        c(10, 13, 9.95, 10.1),
     ])
     assert "hammer" in result[0]
     assert "shooting_star" in result[1]
@@ -25,7 +25,7 @@ def test_detects_bullish_and_bearish_engulfing():
     result = detect_candlestick_patterns([
         c(12, 12.5, 9.5, 10),
         c(9.5, 12.5, 9, 12),
-        c(12.5, 13, 9.5, 10),
+        c(12.5, 13, 9, 9.4),
     ])
     assert "bullish_engulfing" in result[1]
     assert "bearish_engulfing" in result[2]
