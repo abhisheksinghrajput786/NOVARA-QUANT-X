@@ -286,3 +286,18 @@ python analyze_market_decision.py --input data/historical/BTCUSDT_1h.csv --side 
 ```
 
 The report combines the candle-based psychology proxy with strictly prior TP-before-SL historical outcomes, a 95% Wilson interval, sample sufficiency, and explicit rejection reasons. The default gate requires at least 100 resolved examples and the lower 95% probability bound to exceed 50%; psychology proxy disagreement also blocks the research pass. These are deliberately conservative research labels, not calibrated forecasts. This tool is not yet wired into stitched strategy selection or paper execution and never places orders. Validate the gate on untouched future data before considering integration into any execution workflow.
+
+
+### Probability sampling and fee-aware decision comparison (research only)
+
+The probability estimator now samples historical entry points at least one full outcome horizon apart by default, so the labelled forward windows do not overlap. The report exposes the sample stride and non-overlap flag. This reduces dependence caused by overlapping labels but does not make market observations fully independent or guarantee calibrated confidence intervals.
+
+The combined decision CLI accepts `--side BOTH` to evaluate LONG and SHORT using identical assumptions. It estimates round-trip costs from fee and adverse-slippage basis points on each side (defaults: 5 bps fee + 2 bps slippage per side), reports approximate net win/loss, break-even probability and expected value with a transformed Wilson interval. The conservative research gate requires the probability lower bound to clear both the configured threshold and estimated net break-even, and the net expected-value interval lower bound to be positive. Cost estimates are simplified and exclude funding, spread variation, market impact, gaps and execution uncertainty.
+
+Example:
+
+```bash
+python analyze_market_decision.py --input data/historical/BTCUSDT_1h.csv --side BOTH --fee-bps 5 --slippage-bps 2
+```
+
+These diagnostics remain research-only. Non-overlapping labels do not remove regime dependence, selection bias or all statistical uncertainty. No orders are placed.
