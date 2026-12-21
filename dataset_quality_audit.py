@@ -40,6 +40,7 @@ def audit_file(path):
             first_time = last_time = previous_time = None
             min_gap = None
             max_gap = None
+            expected_step = None
             for row in reader:
                 count += 1
                 try:
@@ -54,6 +55,8 @@ def audit_file(path):
                     invalid_ohlc += 1
                 if v < 0:
                     negative_volume += 1
+                if expected_step is None:
+                    expected_step = EXPECTED_MS if timestamp > 10_000_000_000 else 3600
                 if previous_time is not None:
                     delta = timestamp - previous_time
                     if delta <= 0:
@@ -61,8 +64,8 @@ def audit_file(path):
                     else:
                         min_gap = delta if min_gap is None else min(min_gap, delta)
                         max_gap = delta if max_gap is None else max(max_gap, delta)
-                        if delta > EXPECTED_MS:
-                            gaps += max(1, round(delta / EXPECTED_MS) - 1)
+                        if delta > expected_step:
+                            gaps += max(1, round(delta / expected_step) - 1)
                 else:
                     first_time = timestamp
                 previous_time = timestamp
