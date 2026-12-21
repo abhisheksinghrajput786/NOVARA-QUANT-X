@@ -71,6 +71,14 @@ def sync_once() -> int:
             print("Tests failed. Review the output before using updated code.")
             return tests.returncode
         print("SYNC AND TESTS PASSED.")
+        print("\nChecking GitHub research task queue...")
+        tasks = subprocess.run(
+            [sys.executable, "task_runner.py", "--once"], cwd=ROOT
+        )
+        if tasks.returncode:
+            print("Task runner reported an error; inspect output before retrying.")
+            return tasks.returncode
+        print("TASK QUEUE CHECK COMPLETE.")
         return 0
     except (OSError, subprocess.CalledProcessError) as exc:
         print(f"Bridge error: {exc}")
