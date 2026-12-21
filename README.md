@@ -274,3 +274,15 @@ These are original simplified OHLCV rules, not proprietary algorithms from bloXr
 - `monte_carlo_trade_bootstrap` resamples observed trade returns to show scenario ranges, loss frequency and drawdown distribution. This is a bootstrap sensitivity exercise, **not a prediction or guarantee**.
 
 Example API usage is covered by `tests/test_psychology_probability.py`. These modules are standalone research components and are not yet wired into strategy selection, paper execution, or live orders. Probability estimates depend on the quality and representativeness of historical data, target/stop definitions, fees, funding and execution assumptions. Validate calibration on untouched future periods and multiple symbols before using any probability threshold. Never interpret a 62% estimate as a guaranteed chance of profit.
+
+
+## Combined psychology + probability decision diagnostics
+
+Run a research-only LONG or SHORT assessment on the latest candle (or a chosen historical index):
+
+```bash
+python analyze_market_decision.py --input data/historical/BTCUSDT_1h.csv --side LONG
+python analyze_market_decision.py --input data/historical/BTCUSDT_1h.csv --side SHORT --index -2
+```
+
+The report combines the candle-based psychology proxy with strictly prior TP-before-SL historical outcomes, a 95% Wilson interval, sample sufficiency, and explicit rejection reasons. The default gate requires at least 100 resolved examples and the lower 95% probability bound to exceed 50%; psychology proxy disagreement also blocks the research pass. These are deliberately conservative research labels, not calibrated forecasts. This tool is not yet wired into stitched strategy selection or paper execution and never places orders. Validate the gate on untouched future data before considering integration into any execution workflow.
