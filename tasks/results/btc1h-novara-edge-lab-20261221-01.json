@@ -1,0 +1,192 @@
+{
+  "task_id": "btc1h-novara-edge-lab-20261221-01",
+  "status": "completed",
+  "started_at": "2026-12-21T12:01:40.038573+00:00",
+  "completed_at": "2026-12-21T12:01:40.907875+00:00",
+  "execution": "local historical research only",
+  "order_placed": false,
+  "report": {
+    "evaluation": "novara_edge_lab_hypothesis_walk_forward",
+    "candles": 60624,
+    "train_lookback": 20000,
+    "test_size": 5000,
+    "minimum_training_trades": 40,
+    "signal_stride_candles": 12,
+    "holding_horizon_candles": 12,
+    "estimated_round_trip_cost_pct": 0.14,
+    "hypotheses": [
+      "trend_momentum",
+      "mean_reversion",
+      "volume_breakout",
+      "liquidity_sweep_reversal",
+      "volatility_expansion"
+    ],
+    "fold_count": 9,
+    "no_trade_folds": 8,
+    "selected_fold_count": 1,
+    "oos_trade_count": 9,
+    "folds": [
+      {
+        "fold": 1,
+        "training_range": [
+          0,
+          19999
+        ],
+        "test_range": [
+          20000,
+          24999
+        ],
+        "status": "NO_TRADE",
+        "eligible_hypothesis_count": 0,
+        "selected": [],
+        "out_of_sample": {}
+      },
+      {
+        "fold": 2,
+        "training_range": [
+          5000,
+          24999
+        ],
+        "test_range": [
+          25000,
+          29999
+        ],
+        "status": "NO_TRADE",
+        "eligible_hypothesis_count": 0,
+        "selected": [],
+        "out_of_sample": {}
+      },
+      {
+        "fold": 3,
+        "training_range": [
+          10000,
+          29999
+        ],
+        "test_range": [
+          30000,
+          34999
+        ],
+        "status": "NO_TRADE",
+        "eligible_hypothesis_count": 0,
+        "selected": [],
+        "out_of_sample": {}
+      },
+      {
+        "fold": 4,
+        "training_range": [
+          15000,
+          34999
+        ],
+        "test_range": [
+          35000,
+          39999
+        ],
+        "status": "NO_TRADE",
+        "eligible_hypothesis_count": 0,
+        "selected": [],
+        "out_of_sample": {}
+      },
+      {
+        "fold": 5,
+        "training_range": [
+          20000,
+          39999
+        ],
+        "test_range": [
+          40000,
+          44999
+        ],
+        "status": "NO_TRADE",
+        "eligible_hypothesis_count": 0,
+        "selected": [],
+        "out_of_sample": {}
+      },
+      {
+        "fold": 6,
+        "training_range": [
+          25000,
+          44999
+        ],
+        "test_range": [
+          45000,
+          49999
+        ],
+        "status": "NO_TRADE",
+        "eligible_hypothesis_count": 0,
+        "selected": [],
+        "out_of_sample": {}
+      },
+      {
+        "fold": 7,
+        "training_range": [
+          30000,
+          49999
+        ],
+        "test_range": [
+          50000,
+          54999
+        ],
+        "status": "SELECTED",
+        "eligible_hypothesis_count": 1,
+        "selected": [
+          {
+            "hypothesis": "liquidity_sweep_reversal",
+            "side": "SHORT",
+            "training": {
+              "trades": 41,
+              "mean_net_return_pct": 0.40989544119460647,
+              "lower_95_ci_pct": 0.03295473275984184,
+              "win_rate_pct": 58.536585365853654
+            }
+          }
+        ],
+        "out_of_sample": {
+          "liquidity_sweep_reversal|SHORT": {
+            "trades": 9,
+            "mean_net_return_pct": 1.1907435863693996,
+            "lower_95_ci_pct": 0.1830417086202445,
+            "win_rate_pct": 77.77777777777779
+          }
+        }
+      },
+      {
+        "fold": 8,
+        "training_range": [
+          35000,
+          54999
+        ],
+        "test_range": [
+          55000,
+          59999
+        ],
+        "status": "NO_TRADE",
+        "eligible_hypothesis_count": 0,
+        "selected": [],
+        "out_of_sample": {}
+      },
+      {
+        "fold": 9,
+        "training_range": [
+          40000,
+          59999
+        ],
+        "test_range": [
+          60000,
+          60610
+        ],
+        "status": "NO_TRADE",
+        "eligible_hypothesis_count": 0,
+        "selected": [],
+        "out_of_sample": {}
+      }
+    ],
+    "limitations": [
+      "Fixed hypotheses and thresholds; not machine learning or a forecast.",
+      "Signals use completed candles and enter at the next candle open.",
+      "Close-to-close horizon exit; intrabar path and executable liquidity are unknown.",
+      "Funding, market impact, order-book depth, partial fills and gaps are excluded.",
+      "Multiple hypothesis testing can inflate false discoveries; require a final untouched holdout.",
+      "No exchange orders or live trading."
+    ]
+  }
+}
