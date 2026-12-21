@@ -113,3 +113,19 @@ Do not apply today's Top 10 symbols to the entire historical period and treat it
 4. Market features and research signals
 5. Fee/slippage-aware backtesting
 6. Paper trading and risk controls
+
+## Strategy research engine (fixed baselines)
+
+Compare three transparent, non-optimized baselines on saved OHLCV files:
+
+- SMA 20/50 crossover
+- EMA 12/26 crossover
+- RSI(14) mean reversion (long below 30, short above 70, otherwise flat)
+
+Run one or more downloaded files:
+
+```bash
+python research_strategies.py --inputs data/historical/BTCUSDT_1h.csv,data/historical/ETHUSDT_1h.csv --symbols BTCUSDT,ETHUSDT
+```
+
+The default chronological split is 70% in-sample / 30% out-of-sample. Indicator history is calculated from the full past-only close series, while the out-of-sample simulation starts flat at the split; no future candles are used to form a signal. Results include fees and adverse slippage, assume 1x notional, and write CSVs to `data/research/`. This is a comparison framework, not a parameter optimizer or a recommendation to trade. Funding, liquidation, market impact beyond fixed slippage, and intrabar execution are not modeled. Do not select a strategy based only on in-sample results; require stable out-of-sample performance across multiple symbols and market regimes.
