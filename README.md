@@ -314,3 +314,21 @@ python calibrate_probabilities.py --input data/historical/BTCUSDT_1h.csv --lookb
 At each test point, the probability estimate uses only strictly prior candles and non-overlapping historical outcome windows. Test signals are spaced one full outcome horizon apart, so their future evaluation windows do not overlap. The report includes evaluated signal count, skipped points, observed win rate, mean predicted probability, Brier score, probability-bin calibration error, and approximate fee/slippage-adjusted predicted versus realized returns. Use `--include-records` to include individual signal records, or `--start-index` to choose the first test point.
 
 Calibration is descriptive and can remain unstable with few evaluated signals or changing market regimes. The reported Wilson intervals are not a guarantee of statistical independence; markets remain serially dependent. The fixed target/stop outcome labels, OHLCV-only data, simplified costs, excluded Futures funding, and absence of realistic execution all limit interpretation. This tool does not forecast, approve trades, connect to execution, or place orders. Require multiple symbols and untouched periods before considering any probability threshold.
+
+
+## Order-flow and market microstructure snapshot (research only)
+
+Fetch a one-time public USD-M Futures snapshot and combine it with a local candle file:
+
+```bash
+python analyze_order_flow.py --symbol BTCUSDT --input data/historical/BTCUSDT_1h.csv --depth-limit 100 --trades-limit 500
+```
+
+The analyzer reports:
+- Bid/ask displayed notional and imbalance in 5, 10, 25 and 50 basis-point bands around mid-price.
+- Largest visible bid/ask liquidity levels and quoted spread.
+- Aggressive buyer versus aggressive seller notional from recent executed trades. When `isBuyerMaker=true`, the seller was the taker; otherwise the buyer was the taker.
+- Candle direction, close location, and taker-buy volume ratio when available.
+- Recent open-interest change and funding context, plus cautious possible explanations such as absorption, position build-up or position closing.
+
+This is a **single REST snapshot**, not a continuously synchronized order book. A real-time order-flow engine requires a WebSocket depth-diff stream plus snapshot synchronization and persistent local-book updates. Visible orders can be cancelled, spoofed, hidden or replenished; a wall is not proof of support/resistance. Open interest does not reveal whether new positions are long or short by itself. Candle explanations are hypotheses from observable signals, not verified causes or guaranteed next-candle predictions. Public endpoint access may fail with HTTP 451 on some networks; the program reports the restriction and does not attempt to bypass it. No API key, private account data or orders are used.
