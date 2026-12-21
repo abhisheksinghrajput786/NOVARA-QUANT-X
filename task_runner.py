@@ -28,51 +28,64 @@ def validate(task: dict) -> tuple[str, list[str]]:
     task_id = task.get("task_id")
     if not isinstance(task_id, str) or not TASK_ID_RE.fullmatch(task_id):
         raise ValueError("Invalid task_id")
-    if task.get("operation") != "edge_discovery":
-        raise ValueError("Only operation=edge_discovery is allowed")
+    operation = task.get("operation")
     args = task.get("parameters")
     if not isinstance(args, dict):
         raise ValueError("parameters must be an object")
-    allowed = {"train_lookback", "test_size", "targets", "stops", "horizons",
-               "min_train_trades", "fee_bps", "slippage_bps"}
-    if set(args) - allowed:
-        raise ValueError("Unknown parameter(s): " + ", ".join(sorted(set(args) - allowed)))
-
+    common = {"train_lookback", "test_size", "min_train_trades", "fee_bps", "slippage_bps"}
     train = int(args.get("train_lookback", 20000))
     test = int(args.get("test_size", 5000))
     minimum = int(args.get("min_train_trades", 40))
     fee = float(args.get("fee_bps", 5))
     slip = float(args.get("slippage_bps", 2))
-    targets = args.get("targets", [0.005, 0.01, 0.015, 0.02])
-    stops = args.get("stops", [0.005, 0.0075, 0.01])
-    horizons = args.get("horizons", [24, 48, 72, 120])
     if not (1000 <= train <= 50000 and 500 <= test <= 20000 and 10 <= minimum <= 500):
         raise ValueError("Lookback/test/minimum outside safe limits")
     if not (0 <= fee <= 50 and 0 <= slip <= 50):
         raise ValueError("Fee/slippage outside safe limits")
-    if not isinstance(targets, list) or not 1 <= len(targets) <= 8:
-        raise ValueError("targets must contain 1..8 values")
-    if not isinstance(stops, list) or not 1 <= len(stops) <= 8:
-        raise ValueError("stops must contain 1..8 values")
-    if not isinstance(horizons, list) or not 1 <= len(horizons) <= 8:
-        raise ValueError("horizons must contain 1..8 values")
-    targets = [float(x) for x in targets]
-    stops = [float(x) for x in stops]
-    horizons = [int(x) for x in horizons]
-    if any(not 0.001 <= x <= 0.05 for x in targets + stops):
-        raise ValueError("TP/SL values must be between 0.1% and 5%")
-    if any(not 1 <= x <= 240 for x in horizons):
-        raise ValueError("Horizons must be 1..240 candles")
-    if len(targets) * len(stops) * len(horizons) > 256:
-        raise ValueError("Candidate grid exceeds 256")
-    cmd = [sys.executable, "edge_discovery.py", "--input",
-           "data/historical/BTCUSDT_1h.csv",
-           "--train-lookback", str(train), "--test-size", str(test),
-           "--targets", ",".join(map(str, targets)),
-           "--stops", ",".join(map(str, stops)),
-           "--horizons", ",".join(map(str, horizons)),
-           "--min-train-trades", str(minimum), "--fee-bps", str(fee),
-           "--slippage-bps", str(slip)]
+    base = [sys.executable]
+    if operation == "edge_discovery":
+        allowed = common | {"targets", "stops", "horizons"}
+        if set(args) - allowed:
+            raise ValueError("Unknown parameter(s): " + ", ".join(sorted(set(args) - allowed)))
+        targets = args.get("targets", [0.005, 0.01, 0.015, 0.02])
+        stops = args.get("stops", [0.005, 0.0075, 0.01])
+        horizons = args.get("horizons", [24, 48, 72, 120])
+        if not isinstance(targets, list) or not 1 <= len(targets) <= 8:
+            raise ValueError("targets must contain 1..8 values")
+        if not isinstance(stops, list) or not 1 <= len(stops) <= 8:
+            raise ValueError("stops must contain 1..8 values")
+        if not isinstance(horizons, list) or not 1 <= len(horizons) <= 8:
+            raise ValueError("horizons must contain 1..8 values")
+        targets = [float(x) for x in targets]
+        stops = [float(x) for x in stops]
+        horizons = [int(x) for x in horizons]
+        if any(not 0.001 <= x <= 0.05 for x in targets + stops):
+            raise ValueError("TP/SL values must be between 0.1% and 5%")
+        if any(not 1 <= x <= 240 for x in horizons):
+            raise ValueError("Horizons must be 1..240 candles")
+        if len(targets) * len(stops) * len(horizons) > 256:
+            raise ValueError("Candidate grid exceeds 256")
+        cmd = base + ["edge_discovery.py", "--input", "data/historical/BTCUSDT_1h.csv",
+              "--train-lookback", str(train), "--test-size", str(test),
+              "--targets", ",".join(map(str, targets)), "--stops", ",".join(map(str, stops)),
+              "--horizons", ",".join(map(str, horizons)), "--min-train-trades", str(minimum),
+              "--fee-bps", str(fee), "--slippage-bps", str(slip)]
+    elif operation == "entry_edge_discovery":
+        allowed = common | {"target", "stop", "horizon"}
+        if set(args) - allowed:
+            raise ValueError("Unknown parameter(s): " + ", ".join(sorted(set(args) - allowed)))
+        target = float(args.get("target", 0.01))
+        stop = float(args.get("stop", 0.005))
+        horizon = int(args.get("horizon", 12))
+        if not (0.001 <= target <= 0.05 and 0.001 <= stop <= 0.05 and 1 <= horizon <= 240):
+            raise ValueError("Target/stop must be 0.1%-5%; horizon must be 1..240")
+        cmd = base + ["entry_edge_discovery.py", "--input", "data/historical/BTCUSDT_1h.csv",
+              "--train-lookback", str(train), "--test-size", str(test),
+              "--target", str(target), "--stop", str(stop), "--horizon", str(horizon),
+              "--min-train-trades", str(minimum), "--fee-bps", str(fee),
+              "--slippage-bps", str(slip)]
+    else:
+        raise ValueError("Unsupported operation; allowed: edge_discovery, entry_edge_discovery")
     return task_id, cmd
 
 
