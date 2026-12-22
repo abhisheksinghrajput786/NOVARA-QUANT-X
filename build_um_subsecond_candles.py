@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Build explicitly-limited short-interval research bars from UM aggTrades CSV.
 
-Binance USD-M aggTrades are compressed (same-price/same-taking-side fills may
-be combined over a 100ms window) and their REST timestamps have millisecond
-precision. Output bars are exploratory only, not raw-trade or HFT execution
-candles. No missing buckets are synthesized; continuous segments are labelled.
+Accepts both the normalized downloader CSV and Binance Vision daily aggTrades
+CSV. Binance aggTrades are compressed and timestamps have millisecond
+precision. Output bars are exploratory only; no missing buckets are synthesized.
 """
 from __future__ import annotations
 
@@ -18,33 +17,58 @@ from data_engine.subsecond_candles import build_subsecond_candles, validate_subs
 DEFAULT_INTERVALS = ("100ms", "250ms", "500ms")
 
 
+def _parse_bool(value):
+    normalized = str(value).strip().lower()
+    if normalized not in {"true", "false"}:
+        raise ValueError("invalid is_buyer_maker")
+    return normalized == "true"
+
+
 def load_aggregate_trades(path):
     trades = []
     with open(path, newline="", encoding="utf-8") as handle:
         reader = csv.DictReader(handle)
-        required = {
+        fields = set(reader.fieldnames or ())
+        normalized = {
             "aggregate_trade_id", "price", "quantity", "timestamp_ms",
             "timestamp_us", "is_buyer_maker",
         }
-        if not reader.fieldnames or not required.issubset(reader.fieldnames):
-            raise ValueError(f"input CSV must contain columns: {sorted(required)}")
+        vision = {
+            "agg_trade_id", "price", "quantity", "transact_time",
+            "is_buyer_maker",
+        }
+        if normalized.issubset(fields):
+            source_format = "normalized"
+        elif vision.issubset(fields):
+            source_format = "binance_vision_um_daily"
+        else:
+            raise ValueError(
+                "input CSV must match normalized downloader or Binance Vision "
+                f"aggTrades schema; found columns: {sorted(fields)}"
+            )
+
         for line, row in enumerate(reader, start=2):
             try:
-                timestamp_ms = int(row["timestamp_ms"])
-                timestamp_us = int(row["timestamp_us"])
-                if timestamp_us != timestamp_ms * 1000:
-                    raise ValueError("timestamp unit mismatch")
-                maker = row["is_buyer_maker"].strip().lower()
-                if maker not in {"true", "false"}:
-                    raise ValueError("invalid is_buyer_maker")
+                if source_format == "normalized":
+                    timestamp_ms = int(row["timestamp_ms"])
+                    timestamp_us = int(row["timestamp_us"])
+                    if timestamp_us != timestamp_ms * 1000:
+                        raise ValueError("timestamp unit mismatch")
+                    trade_id = int(row["aggregate_trade_id"])
+                else:
+                    timestamp_ms = int(row["transact_time"])
+                    timestamp_us = timestamp_ms * 1000
+                    trade_id = int(row["agg_trade_id"])
+                if timestamp_ms < 0 or trade_id < 0:
+                    raise ValueError("negative timestamp or aggregate trade ID")
                 trades.append({
-                    "trade_id": int(row["aggregate_trade_id"]),
+                    "trade_id": trade_id,
                     "timestamp_us": timestamp_us,
                     "price": row["price"],
                     "quantity": row["quantity"],
-                    "is_buyer_maker": maker == "true",
+                    "is_buyer_maker": _parse_bool(row["is_buyer_maker"]),
                 })
-            except (TypeError, ValueError, KeyError) as exc:
+            except (TypeError, ValueError, KeyError, OverflowError) as exc:
                 raise ValueError(f"invalid input row at line {line}: {exc}") from exc
     if not trades:
         raise ValueError("input CSV contains no aggregate trades")
@@ -63,11 +87,7 @@ def build_files(input_path, out_dir, intervals):
             writer = csv.DictWriter(handle, fieldnames=list(candles[0].keys()))
             writer.writeheader()
             writer.writerows(candles)
-        outputs.append({
-            "interval": interval,
-            "csv": csv_path,
-            **audit,
-        })
+        outputs.append({"interval": interval, "csv": csv_path, **audit})
     metadata = {
         "source": os.path.basename(input_path),
         "market": "BINANCE_USD_M_FUTURES",
