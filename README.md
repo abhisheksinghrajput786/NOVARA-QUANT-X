@@ -377,3 +377,14 @@ python build_um_subsecond_candles.py --input data/trades/samples/2026-12-20_0000
 ```
 
 Each output row includes `continuous_segment_id` and `segment_index`. A new segment begins after every missing bucket; the audit reports segment count, longest and median segment lengths, and counts of segments with at least 10 or 100 bars. Downstream indicators, feature windows, signals, and simulated trades must reset at each segment boundary and must never bridge a gap. Empty buckets remain absent—no forward-filling or synthetic candles. These bars are derived from compressed Binance aggTrades with millisecond source timestamps, not raw individual fills or proof of executable short-interval prices. A gap-free 5-second sample is only a continuity observation for that sample, not proof of a profitable strategy or reliable execution.
+
+## Source-to-candle integrity audit (research only)
+
+After building observed short-interval bars, independently recompute them from the exact source aggTrades file and compare every saved OHLC, volume, quote-volume, taker-volume, trade-count, timestamp, and segment field:
+
+```bash
+python audit_um_subsecond_candles.py --source data/trades/archives/2026-12-19/BTCUSDT-aggTrades-2026-12-19.csv --candles-dir data/trades/samples/2026-12-19_0000_utc/candles --intervals 2s,5s --start-time-ms 1797638400000 --end-time-ms 1797645600000
+```
+
+The end timestamp is exclusive. The JSON report is written beside the candle files. PASS means the saved bars reproduce the supplied compressed aggregate-trade records; it does not prove archive completeness, raw individual-trade coverage, order-book state, queue position, or executable fills. Repeat the audit on every source date and preserve each report. See [the external benchmark audit and upgrade plan](docs/EXTERNAL_BENCHMARK_AUDIT_AND_UPGRADE_PLAN.md) for the HftBacktest, NautilusTrader, LEAN, VectorBT, and Qlib comparison and staged engineering gaps. All work remains research/paper-only; no exchange orders are placed.
+
