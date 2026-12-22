@@ -52,6 +52,31 @@ def test_load_binance_vision_daily_schema(tmp_path):
     assert trades[1]["is_buyer_maker"] is False
 
 
+def test_load_binance_vision_filters_half_open_window(tmp_path):
+    path = tmp_path / "vision.csv"
+    rows = [
+        {"agg_trade_id": 50, "price": "100", "quantity": "0.01",
+         "first_trade_id": 100, "last_trade_id": 100,
+         "transact_time": 1000, "is_buyer_maker": "true"},
+        {"agg_trade_id": 51, "price": "101", "quantity": "0.02",
+         "first_trade_id": 101, "last_trade_id": 101,
+         "transact_time": 1050, "is_buyer_maker": "false"},
+        {"agg_trade_id": 52, "price": "102", "quantity": "0.03",
+         "first_trade_id": 102, "last_trade_id": 102,
+         "transact_time": 1200, "is_buyer_maker": "true"},
+        {"agg_trade_id": 53, "price": "103", "quantity": "0.04",
+         "first_trade_id": 103, "last_trade_id": 103,
+         "transact_time": 1250, "is_buyer_maker": "false"},
+    ]
+    with open(path, "w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+
+    trades = load_aggregate_trades(path, 1000, 1200)
+    assert [trade["trade_id"] for trade in trades] == [50, 51]
+
+
 def test_build_files_writes_audited_bars_without_synthetic_buckets(tmp_path):
     source = tmp_path / "trades.csv"
     write_input(source)
