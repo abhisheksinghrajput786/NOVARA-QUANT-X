@@ -17,6 +17,7 @@ import time
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
 
 BASE_URL = "https://fapi.binance.com/fapi/v1/aggTrades"
 FIELDS = (
@@ -50,8 +51,10 @@ def normalize_aggregate_trade(row):
     """Convert Binance UM aggTrade response fields to a stable CSV record."""
     try:
         trade_id = int(row["a"])
-        price = float(row["p"])
-        quantity = float(row["q"])
+        price_text = str(row["p"])
+        quantity_text = str(row["q"])
+        price = Decimal(price_text)
+        quantity = Decimal(quantity_text)
         first_id = int(row["f"])
         last_id = int(row["l"])
         timestamp_ms = int(row["T"])
@@ -60,14 +63,17 @@ def normalize_aggregate_trade(row):
         raise ValueError("malformed Binance aggTrade record") from exc
     if trade_id < 0 or first_id < 0 or last_id < first_id or timestamp_ms < 0:
         raise ValueError("invalid trade identifiers or timestamp")
+    if not price.is_finite() or not quantity.is_finite():
+        raise ValueError("price and quantity must be finite")
     if price <= 0 or quantity <= 0:
         raise ValueError("price and quantity must be positive")
     if not isinstance(buyer_maker, bool):
         raise ValueError("isBuyerMaker must be boolean")
     return {
         "aggregate_trade_id": trade_id,
-        "price": format(price, ".16g"),
-        "quantity": format(quantity, ".16g"),
+        # Preserve Binance's original decimal strings; never round-trip via float.
+        "price": price_text,
+        "quantity": quantity_text,
         "first_trade_id": first_id,
         "last_trade_id": last_id,
         "timestamp_ms": timestamp_ms,
