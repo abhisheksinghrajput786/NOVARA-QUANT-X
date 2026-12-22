@@ -59,7 +59,7 @@ def normalize_aggregate_trade(row):
         last_id = int(row["l"])
         timestamp_ms = int(row["T"])
         buyer_maker = row["m"]
-    except (KeyError, TypeError, ValueError, OverflowError) as exc:
+    except (KeyError, TypeError, ValueError, OverflowError, InvalidOperation) as exc:
         raise ValueError("malformed Binance aggTrade record") from exc
     if trade_id < 0 or first_id < 0 or last_id < first_id or timestamp_ms < 0:
         raise ValueError("invalid trade identifiers or timestamp")
