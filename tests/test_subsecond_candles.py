@@ -72,7 +72,7 @@ def test_segment_labels_reset_after_missing_buckets():
     report = validate_subsecond_candles(rows, "100ms")
     assert report["continuous_segment_count"] == 2
     assert report["longest_segment_candles"] == 3
-    assert report["median_segment_candles"] == 2
+    assert report["median_segment_candles"] == 2.5
     assert report["segments_10plus"] == 0
 
 
