@@ -30,6 +30,28 @@ def test_load_aggregate_trades_preserves_ms_to_us_conversion(tmp_path):
     assert trades[1]["is_buyer_maker"] is True
 
 
+def test_load_binance_vision_daily_schema(tmp_path):
+    path = tmp_path / "vision.csv"
+    rows = [
+        {"agg_trade_id": 50, "price": "45715.6", "quantity": "0.01",
+         "first_trade_id": 100, "last_trade_id": 101,
+         "transact_time": 1797638400003, "is_buyer_maker": "true"},
+        {"agg_trade_id": 51, "price": "45715.7", "quantity": "0.002",
+         "first_trade_id": 102, "last_trade_id": 102,
+         "transact_time": 1797638400052, "is_buyer_maker": "false"},
+    ]
+    with open(path, "w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+
+    trades = load_aggregate_trades(path)
+    assert trades[0]["trade_id"] == 50
+    assert trades[0]["timestamp_us"] == 1797638400003000
+    assert trades[0]["is_buyer_maker"] is True
+    assert trades[1]["is_buyer_maker"] is False
+
+
 def test_build_files_writes_audited_bars_without_synthetic_buckets(tmp_path):
     source = tmp_path / "trades.csv"
     write_input(source)
