@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Build explicitly-limited short-interval research bars from UM aggTrades CSV.
 
-Accepts both the normalized downloader CSV and Binance Vision daily aggTrades
-CSV. Binance aggTrades are compressed and timestamps have millisecond
-precision. Output bars are exploratory only; no missing buckets are synthesized.
+Accepts normalized downloader CSV and Binance Vision daily aggTrades CSV.
+Optional millisecond bounds select a half-open UTC window [start, end).
+Binance aggTrades are compressed and timestamped to milliseconds; no missing
+buckets are synthesized and output is research-only.
 """
 from __future__ import annotations
 
@@ -24,7 +25,11 @@ def _parse_bool(value):
     return normalized == "true"
 
 
-def load_aggregate_trades(path):
+def load_aggregate_trades(path, start_time_ms=None, end_time_ms=None):
+    if (start_time_ms is None) != (end_time_ms is None):
+        raise ValueError("start_time_ms and end_time_ms must be supplied together")
+    if start_time_ms is not None and (start_time_ms < 0 or end_time_ms <= start_time_ms):
+        raise ValueError("invalid half-open timestamp window")
     trades = []
     with open(path, newline="", encoding="utf-8") as handle:
         reader = csv.DictReader(handle)
@@ -61,6 +66,8 @@ def load_aggregate_trades(path):
                     trade_id = int(row["agg_trade_id"])
                 if timestamp_ms < 0 or trade_id < 0:
                     raise ValueError("negative timestamp or aggregate trade ID")
+                if start_time_ms is not None and not (start_time_ms <= timestamp_ms < end_time_ms):
+                    continue
                 trades.append({
                     "trade_id": trade_id,
                     "timestamp_us": timestamp_us,
@@ -71,12 +78,12 @@ def load_aggregate_trades(path):
             except (TypeError, ValueError, KeyError, OverflowError) as exc:
                 raise ValueError(f"invalid input row at line {line}: {exc}") from exc
     if not trades:
-        raise ValueError("input CSV contains no aggregate trades")
+        raise ValueError("input CSV contains no aggregate trades in the requested window")
     return trades
 
 
-def build_files(input_path, out_dir, intervals):
-    trades = load_aggregate_trades(input_path)
+def build_files(input_path, out_dir, intervals, start_time_ms=None, end_time_ms=None):
+    trades = load_aggregate_trades(input_path, start_time_ms, end_time_ms)
     os.makedirs(out_dir, exist_ok=True)
     outputs = []
     for interval in intervals:
@@ -93,6 +100,8 @@ def build_files(input_path, out_dir, intervals):
         "market": "BINANCE_USD_M_FUTURES",
         "source_data_type": "compressed_aggregate_trades",
         "input_trade_records": len(trades),
+        "selected_window_start_ms_inclusive": start_time_ms,
+        "selected_window_end_ms_exclusive": end_time_ms,
         "source_timestamp_precision": "1 millisecond",
         "source_aggregation": "Binance aggTrades may combine same-price/same-taking-side fills within 100ms",
         "derived_bar_limitations": (
@@ -119,11 +128,15 @@ def main():
     parser.add_argument("--input", default="data/trades/BTCUSDT_um_aggTrades.csv")
     parser.add_argument("--out-dir", default="data/trades/candles")
     parser.add_argument("--intervals", default=",".join(DEFAULT_INTERVALS))
+    parser.add_argument("--start-time-ms", type=int, help="inclusive Unix timestamp in milliseconds")
+    parser.add_argument("--end-time-ms", type=int, help="exclusive Unix timestamp in milliseconds")
     args = parser.parse_args()
     intervals = tuple(x.strip() for x in args.intervals.split(",") if x.strip())
     if not intervals or len(set(intervals)) != len(intervals):
         raise ValueError("provide unique comma-separated intervals")
-    print(json.dumps(build_files(args.input, args.out_dir, intervals), indent=2))
+    print(json.dumps(build_files(
+        args.input, args.out_dir, intervals, args.start_time_ms, args.end_time_ms
+    ), indent=2))
 
 
 if __name__ == "__main__":
